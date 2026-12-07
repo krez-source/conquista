@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+
+
+
+<title>Conquista de Castillos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<link rel="stylesheet" href="css/juego.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap">
+
+<div id="app"><div id="slot3d"></div><div id="ui"></div></div>
+
+<script src="js/reglas.js"></script>
+<script src="js/facciones.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/cartas.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/escenario.js"></script>
+<script src="js/mapas.js"></script>
+<script src="js/menus.js"></script>
+<script src="js/aventura.js"></script>
+<script src="js/furia.js"></script>
+<script src="js/carmesi.js"></script>
+<script src="js/aliados.js"></script>
+<script src="js/bosque.js"></script>
+<script src="js/enanos.js"></script>
+<script src="js/legendarias.js"></script>
+<script src="js/rapido.js"></script>
+<script src="js/mideck.js"></script>
+<script src="js/jefe.js"></script>
+<script src="js/ascenso.js"></script>
+<script src="js/torneo.js"></script>
+<script src="js/album.js"></script>
+<script src="js/amigos.js"></script>
+<style>
+#hx{position:fixed;inset:0;z-index:9000;display:none;background:#000;font-family:var(--display,Georgia,serif);color:#efe6d2;user-select:none}
+#hx.on{display:block}#hx canvas{position:absolute;inset:0;width:100%;height:100%}
+#hx .fg{position:absolute;left:50%;top:2vh;height:min(190vh,270vw);max-width:none;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 20px 30px #000);opacity:0;z-index:1;transition:left .6s ease,filter .35s}#hx .fg.on{opacity:1}#hx .fg.top{z-index:2}
+#hx .fg.iz{left:25%}#hx .fg.de{left:75%}#hx .fg.dim{filter:brightness(.68) drop-shadow(0 20px 30px #000)}
+#hx .dl{position:absolute;inset:0;isolation:isolate}
+#hx .ops{position:absolute;z-index:4;right:4%;top:9%;width:min(46%,760px);display:none;flex-direction:column;gap:3.2vh}#hx .ops.on{display:flex}
+#hx .ops button{font:inherit;font-size:calc(var(--dw)*.021);color:#efe6d2;padding:2.2vh 20px;cursor:pointer;background:#0c0a14c8;border:2px solid #b9bcc9;border-radius:40px 10px 40px 10px;box-shadow:0 0 0 3px #000a,0 6px 22px #000b;text-shadow:0 2px 4px #000;animation:hxo .35s both}
+#hx .ops button:nth-child(2){animation-delay:.08s}#hx .ops button:nth-child(3){animation-delay:.16s}#hx .ops button:nth-child(4){animation-delay:.24s}
+#hx .ops button:hover{background:#2a2540ee;border-color:#f0d27a;color:#fff}@keyframes hxo{from{opacity:0;transform:translateX(40px)}}
+#hx{--dw:min(96vw,1500px,140vh)}#hx .st{z-index:3;position:absolute;left:50%;bottom:calc(var(--dw)*-.026);transform:translateX(-50%);width:var(--dw);aspect-ratio:2000/667}
+#hx .dl.notext .st,#hx .dl.notext .pt{display:none}
+#hx .fr{position:absolute;inset:0;background:url(ui/marco_dialogo2.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 30px #000)}
+#hx .tx{position:absolute;left:14%;right:14%;top:25%;bottom:35%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(var(--dw)*.022);line-height:1.4;text-shadow:0 2px 4px #000;overflow:hidden}
+#hx .tx p{margin:0;white-space:pre-wrap;text-wrap:balance}#hx .tx p span+span{visibility:hidden}
+#hx .nx{position:absolute;right:13.5%;bottom:33%;font-size:calc(var(--dw)*.015);color:#d8b45a;animation:hxb 1s ease-in-out infinite;opacity:0}#hx .nx.on{opacity:1}
+@keyframes hxb{50%{transform:translateY(4px)}}
+#hx .pt{position:absolute;left:7%;bottom:calc(-3vh + min(96vw,1180px)*.41);width:min(22vw,250px);aspect-ratio:1;border:3px solid #b8902e;border-radius:6px;overflow:hidden;background:#0a0810;box-shadow:0 0 0 2px #000,0 0 30px var(--hc,#000),inset 0 0 30px #000}
+#hx .pt img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+#hx .pt.r{left:auto;right:7%}
+#hx .nm{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;background:linear-gradient(transparent,#000d 40%);text-align:center;font-size:clamp(12px,1.3vw,17px);letter-spacing:.08em;color:#f3e2b0}
+#hx .mn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#hx .mn h1{font-size:clamp(28px,4vw,54px);letter-spacing:.12em;margin:0 0 18px;color:#f3e2b0;text-shadow:0 0 24px #d8b45a88}
+#hx .mn button{min-width:280px;padding:12px 22px;font:inherit;font-size:18px;color:#efe6d2;background:#140f18cc;border:1px solid #b8902e;border-radius:8px;cursor:pointer}
+#hx .mn button:hover{background:#2a1c10;color:#fff}
+#hx .hk{position:absolute;right:14px;top:10px;font-size:12px;color:#8a7d66}
+#hx .spk{position:absolute;left:35%;width:30%;top:10.5%;height:7.2%;display:none;align-items:center;justify-content:center;overflow:hidden}
+#hx .spk b{font-weight:600;white-space:nowrap;line-height:1;font-size:calc(var(--dw)*.019);letter-spacing:.1em;color:#f0d27a;text-shadow:0 2px 4px #000}
+#hx .cur{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .75s ease;pointer-events:none}
+#hx .itm{position:absolute;left:50%;top:7vh;height:34vh;max-width:40vw;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 0 40px #b9a0ff88);opacity:0;transition:opacity .6s,left .5s;pointer-events:none;z-index:2}
+#hx .itm.on{opacity:1}#hx .itm.lado{left:81%}
+#hx .ttl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font-size:clamp(26px,4.2vw,58px);letter-spacing:.14em;color:#f3e2b0;text-shadow:0 0 30px #d8b45a88;opacity:0;transition:opacity 1.4s;pointer-events:none;background:#000}
+#hx .ttl.on{opacity:1}
+#hx .gv{position:absolute;left:22%;top:12%;transform:translateX(-50%);padding:12px 26px;border:1px solid #d8b45a;border-radius:10px;background:#140f18ee;color:#f3e2b0;font-size:clamp(15px,1.7vw,22px);letter-spacing:.06em;opacity:0;transition:opacity .5s;pointer-events:none;box-shadow:0 0 30px #d8b45a55}
+#hx .gv.on{opacity:1}
+#hx .prm{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3.5vh;background:radial-gradient(ellipse at 50% 46%,#2a2050cc 0%,#000c 62%,#000e 100%);cursor:pointer}#hx .prm.on{display:flex;animation:hxp .5s both}
+#hx .prm .obj img{display:block;height:min(42vh,60vw);width:auto;filter:drop-shadow(0 0 40px #b9a0ffaa);animation:hxz .8s cubic-bezier(.2,1.5,.4,1) both}
+#hx .prm .cartas{display:flex;gap:1.4vw;justify-content:center;width:94vw}#hx .prm .cartas>*{width:min(14vw,24vh);height:auto;border-radius:8px;filter:drop-shadow(0 8px 20px #000) drop-shadow(0 0 18px #b9a0ff66);animation:hxz .7s cubic-bezier(.2,1.5,.4,1) both}
+#hx .prm .cartas>*:nth-child(2){animation-delay:.08s}#hx .prm .cartas>*:nth-child(3){animation-delay:.16s}#hx .prm .cartas>*:nth-child(4){animation-delay:.24s}#hx .prm .cartas>*:nth-child(5){animation-delay:.32s}#hx .prm .cartas>*:nth-child(6){animation-delay:.4s}
+#hx .prm b{font-weight:600;font-size:clamp(22px,3.4vw,46px);letter-spacing:.1em;text-align:center;color:#f3e2b0;text-shadow:0 0 24px #d8b45a88,0 2px 6px #000}#hx .prm i{font-style:normal;color:#d8b45a;animation:hxb 1s ease-in-out infinite}
+@keyframes hxp{from{opacity:0}}@keyframes hxz{from{opacity:0;transform:scale(.4)}}
+#hx .mn button:disabled{opacity:.35;cursor:default}
+#hx .abar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(#000c,#0000);font-size:clamp(13px,1.6vw,18px);letter-spacing:.06em;color:#f3e2b0}#hx .abar b{color:#e8c060}#hx .abar button{min-width:0!important;padding:5px 12px!important;font-size:13px!important}
+#hx .mn .msg{min-height:1.3em;color:#e8c060;font-size:15px;margin:4px}
+</style>
+<div id="hx"><canvas></canvas><div class="mn"></div><div class="dl" style="display:none"><img class="fg" alt=""><div class="pt"><img alt=""><div class="nm"></div></div><div class="st"><div class="fr"></div><div class="tx"></div><div class="nx">▼</div></div></div><div class="hk">Esc · salir</div></div>
+<script src="js/inicio.js"></script>
+
+</body></html>

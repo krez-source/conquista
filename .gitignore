@@ -1,0 +1,14 @@
+# Solo se sube el juego. Todo lo demás (copias, herramientas, notas, fotos) se queda en el ordenador.
+/*
+!/.gitignore
+!/index.html
+!/conquista.html
+!/frame_*.webp
+!/art/
+!/css/
+!/js/
+!/lib/
+!/music/
+!/sfx/
+!/stage/
+!/ui/
