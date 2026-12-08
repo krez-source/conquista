@@ -507,3 +507,14 @@ html.movil .mydk .tip{display:none!important}
 .mydz .zg{display:flex;gap:8px;justify-content:center}.mydz .zg button{padding:9px 16px}
 .mydgh{position:fixed;z-index:90;width:68px;pointer-events:none;border-radius:6px;box-shadow:0 0 0 2px #d8b45a,0 8px 22px #000c;transform:rotate(-4deg);opacity:.92}
 html.movil .mydk .cc{-webkit-touch-callout:none;-webkit-user-select:none;touch-action:pan-y}
+/* PRUEBA (lo pidió David, 8-dic-2026): móvil en vertical: ficha de información pequeña en el hueco de abajo a la derecha, justo debajo del tablero (--tabB lo pone fixCam), sin taparlo */
+@media (orientation:portrait){
+html.movil .side{transform:none!important;left:44vw!important;right:6px!important;width:auto!important;top:min(calc(var(--tabB,70vh) + 6px),calc(100% - 170px))!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;max-height:none!important;border-radius:12px;overflow-y:auto}
+html.movil .side .shd{position:absolute;top:0;right:0;padding:4px}html.movil .side .shd button{padding:2px 8px;font-size:10px}
+html.movil .side .info{padding:7px 8px;gap:4px;font-size:11px;line-height:1.35}
+html.movil .side .info .big{gap:8px;padding-right:58px}html.movil .side .info .big .pci{width:40px;height:60px}html.movil .side .info .big .pc .num{font-size:8px}
+html.movil .side .info h3{font-size:13px}html.movil .side .info .lbl{font-size:8.5px;letter-spacing:.06em}
+html.movil .side .ct-s{gap:5px;margin-bottom:2px}html.movil .side .ct-s span{font-size:10.5px;padding:1px 6px}
+html.movil .side .ab{padding:3px 6px;margin:3px 0}html.movil .side .ab .ak{font-size:8px}html.movil .side .ab>b{font-size:11px}html.movil .side .ab .ad{font-size:10.5px;line-height:1.3}
+html.movil .side .info p,html.movil .side .info .il,html.movil .side .info div{font-size:inherit}
+}

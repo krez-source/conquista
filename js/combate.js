@@ -860,7 +860,8 @@ function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;const VT=VERT();
   for(let i=0;i<80;i++){const k=box(),ex=cxOf(k)-(k.a+k.b)/2,ey=cy-(k.c+k.d)/2;if(Math.abs(ex)<.002&&Math.abs(ey)<.002)break;
     const sc=d*.3;   /* v804: antes .55 y el encuadre rebotaba de lado a lado sin centrarse */off.addScaledVector(right,-ex*sc).addScaledVector(fwd,-ey*sc);cam.position.copy(mid).add(off).addScaledVector(dir,d);cam.lookAt(mid.clone().add(off))}
   {const R=uiRects();for(let i=0;i<60&&R.length&&uiOver(cam,pts,R);i++){d*=1.02;cam.position.copy(mid).add(off).addScaledVector(dir,d);cam.lookAt(mid.clone().add(off))}}   /* v804: se aleja solo si tapa los recuadros de las esquinas */
-  ctr.target.copy(mid).add(off);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}}
+  ctr.target.copy(mid).add(off);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}
+  if(VT){cam.updateMatrixWorld();let mb=0;for(const p of pts){const q=p.clone().project(cam);mb=Math.max(mb,(1-q.y)/2*innerHeight)}document.documentElement.style.setProperty('--tabB',Math.round(mb)+'px')}}   /* PRUEBA (8-dic-2026): borde de abajo del tablero en la pantalla; la ficha de información del móvil en vertical va justo debajo */
 function camPanel(){let el=document.getElementById('campan');if(el){el.remove();return}
   el=document.createElement('div');el.id='campan';el.className='glass';document.body.appendChild(el);
   const draw=()=>{el.innerHTML=`<div class="cph">Cámara</div>
