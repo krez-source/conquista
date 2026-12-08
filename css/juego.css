@@ -442,3 +442,5 @@ html.movil .side{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom
 html.movil body:not(.hassb) .side{top:calc(env(safe-area-inset-top,0px) + 74px)}
 /* compendio: hueco de la carta mientras se monta (galLazy) */
 .gci img[data-gl]{aspect-ratio:2/3;background:linear-gradient(160deg,#ffffff0d,#ffffff04);border-radius:8px;border:1px solid #ffffff12}
+/* 8-dic-2026 (lo pidió David): móvil al colocar las cartas: toda la interfaz más pequeña (--suz = ancho/1400) para que el tablero se vea cerca */
+html.movil body.msetup #ui{position:absolute;left:0;top:0;width:calc(100% / var(--suz,1));height:calc(100% / var(--suz,1));transform:scale(var(--suz,1));transform-origin:0 0;box-sizing:border-box}

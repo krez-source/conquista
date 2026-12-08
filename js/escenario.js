@@ -178,7 +178,9 @@ function bossPatch(P){if(!BOSSM||!S||S.phase!=='play')return;const me=S.turn;bos
 /* aviso arriba: cuándo vuelve el Demonio del Caos y qué premio da (v651) */
 setInterval(()=>{try{if(BOSSM&&!JEFON()&&!AISIM)bossHpFix(S&&S.bossKills);let el=document.getElementById('bossnx');const on=BOSSM&&!JEFON()&&mode&&S&&S.phase==='play'&&S.bossDone&&S.bossNext!=null&&!S.board.some(q=>q.t==='Bo');
   if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='bossnx';el.style.cssText='position:fixed;top:136px;left:50%;transform:translateX(-50%);z-index:40;padding:6px 14px;border-radius:10px;background:#000b;border:1px solid #ff3a5a;color:#ffd8de;font:600 14px Georgia,serif;pointer-events:none;white-space:nowrap';document.body.appendChild(el)}
-  const n=Math.max(0,Math.ceil((S.bossNext-(S.tn||0))/2)),k=(S.bossKills||0)+1,amt=k>=3?3:k,h=`👑 El Demonio del Caos vuelve dentro de <b style="color:#ff8a9a">${n}</b> turno${n===1?'':'s'} con ${30+10*(S.bossKills||0)} de vida · premio: +${amt} de ataque y cura a todas tus cartas`;if(el.innerHTML!==h)el.innerHTML=h}catch(e){}},500);
+  const n=Math.max(0,Math.ceil((S.bossNext-(S.tn||0))/2)),k=(S.bossKills||0)+1,amt=k>=3?3:k,h=`👑 El Demonio del Caos vuelve dentro de <b style="color:#ff8a9a">${n}</b> turno${n===1?'':'s'} con ${30+10*(S.bossKills||0)} de vida · premio: +${amt} de ataque y cura a todas tus cartas`;if(el.innerHTML!==h)el.innerHTML=h;
+  /* 8-dic-2026 (lo pidió David): aviso momentáneo (tapaba el tablero): sale 5 s al morir el Boss y otra vez cuando faltan 3 y 1 turnos */
+  if(el.dataset.n!==String(n)){const nuevo=!el.dataset.n;el.dataset.n=n;if(nuevo||n===3||n===1)el.dataset.t=Date.now()+5000}el.style.display=Date.now()<+(el.dataset.t||0)?'':'none';if(MOVIL){el.style.whiteSpace='normal';el.style.maxWidth='60vw';el.style.textAlign='center';el.style.fontSize='11px';el.style.top='60px'}}catch(e){}},500);
 async function save(patch){
   try{bossPatch(patch)}catch(e){console.warn(e)}
   try{if(typeof jefPatch==='function')jefPatch(patch)}catch(e){console.warn(e)}
