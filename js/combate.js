@@ -835,7 +835,7 @@ function camKeep(V){if(MOVIL&&S&&S.phase==='setup')return;   /* móvil al coloca
     const ey=k.c<B+m?B+m-k.c:k.d>Tt-m?Tt-m-k.d:0;if(Math.abs(ey)<.002)break;
     const sh=fwd.clone().multiplyScalar(-ey*cam.position.distanceTo(ctr.target)*.55);cam.position.add(sh);ctr.target.add(sh);cam.lookAt(ctr.target)}}
 function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;
-  if(CAMO.view){const v=CAMO.view;if(cam.fov!==v.fov){cam.fov=v.fov;cam.updateProjectionMatrix()}cam.position.set(v.p[0]*s,v.p[1],v.p[2]*s);ctr.target.set(v.t[0]*s,v.t[1],v.t[2]*s);cam.lookAt(ctr.target);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}return}
+  if(CAMO.view&&!(MOVIL&&S&&S.phase==='setup')){   /* móvil: al colocar no se usa la vista guardada, se acerca a tu mitad */const v=CAMO.view;if(cam.fov!==v.fov){cam.fov=v.fov;cam.updateProjectionMatrix()}cam.position.set(v.p[0]*s,v.p[1],v.p[2]*s);ctr.target.set(v.t[0]*s,v.t[1],v.t[2]*s);cam.lookAt(ctr.target);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}return}
   if(cam.fov!==CAMO.fov){cam.fov=CAMO.fov;cam.updateProjectionMatrix()}
   const fF=RAPM&&FIELD,ca=fF?fF.c0:0,cb=fF?fF.c1:COLS-1;let ra=fF?fF.r0:0,rb=fF?fF.r1:ROWS-1;
   /* móvil, al colocar: solo la mitad del tablero de tu lado, más cerca (todo el tablero se veía diminuto encima de la bandeja de cartas) */

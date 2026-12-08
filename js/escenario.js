@@ -348,10 +348,10 @@ function galZoom(fg){if(GZ)return;const t=fg.dataset.t,col=fg.dataset.c,im=fg.qu
     <div class="ist"><span class="a">⚔ ${t==='B'?'Mortal':T[t].r}</span><span class="h">♥ ${t==='B'?'—':T[t].hp}</span></div>
     <div class="il">Habilidades</div><div class="it">${DESC2(t,col)}</div><div class="il">Movimiento</div><div class="it">${MOVE(t)}.</div></div></div>`;
   document.body.appendChild(ov);const z=ov.querySelector('.gzim'),pn=ov.querySelector('.gzp');
-  const H=Math.min(innerHeight*.82,(innerWidth-40)*1.5*.55),W=H*CARDPX[0]/CARDPX[1],side=innerWidth>900,x1=side?innerWidth/2-W-14:(innerWidth-W)/2,y1=(innerHeight-H)/2;
+  const H=Math.min(innerHeight*.82,(innerWidth-40)*1.5*.55),W=H*CARDPX[0]/CARDPX[1],side=innerWidth>900||innerWidth>innerHeight,   /* móvil en horizontal: carta y ficha una al lado de otra (antes, con menos de 900 de ancho, la ficha no salía) */x1=side?innerWidth/2-W-14:(innerWidth-W)/2,y1=(innerHeight-H)/2;
   const place=(x,y,w,h)=>{z.style.left=x+'px';z.style.top=y+'px';z.style.width=w+'px';z.style.height=h+'px'};
   place(r0.left,r0.top,r0.width,r0.height);fg.style.visibility='hidden';
-  if(side){pn.style.left=(innerWidth/2+14)+'px';pn.style.top='50%';pn.style.transform='translateY(-50%)'}else pn.style.display='none';
+  if(side){pn.style.left=(innerWidth/2+14)+'px';pn.style.top='50%';pn.style.transform='translateY(-50%)'}else{pn.style.left='50%';pn.style.bottom='2vh';pn.style.transform='translateX(-50%)';pn.style.maxHeight='40vh';pn.style.width='min(360px,92vw)'}
   z.getBoundingClientRect();setTimeout(()=>{ov.classList.add('on');place(x1,y1,W,H)},20);
   const close=()=>{if(!GZ)return;GZ=null;const r=im.getBoundingClientRect();ov.classList.remove('on');place(r.left,r.top,r.width,r.height);setTimeout(()=>{fg.style.visibility='';ov.remove()},420)};
   ov.onclick=e=>{if(e.target!==z&&!pn.contains(e.target))close()};GZ={close}}
