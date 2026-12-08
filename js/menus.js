@@ -23,7 +23,7 @@ async function accLogin(u,pin,rem,create){
 async function accRestore(){let d=null;try{d=JSON.parse(localStorage.getItem('lgc:acc')||sessionStorage.getItem('lgc:acc')||'null')}catch(e){}
   if(!d||!db)return;try{const snap=await accRef(d.u).get();if(snap.exists&&snap.data().h===d.h){ACC={...snap.data(),rem:!!localStorage.getItem('lgc:acc')};prefsLoad();render()}else accForget()}catch(e){}}
 // opciones del jugador (colores, marcos, cámara, reglas, IA...) guardadas también en su cuenta
-const PREFK=['lgc:gfx','lgc:icomp','lgc:sb','lgc:board','lgc:glow','lgc:frame','lgc:camo','lgc:camfix','lgc:cem','lgc:opt','lgc:aiopt','lgc:facs','lgc:cards'];let prefT=null,prefOff=false;
+const PREFK=['lgc:gfx','lgc:icomp','lgc:sb','lgc:board','lgc:glow','lgc:frame','lgc:camo','lgc:camfix','lgc:cem2','lgc:opt','lgc:aiopt','lgc:facs','lgc:cards'];let prefT=null,prefOff=false;
 function prefsGet(){const o={};for(const k of PREFK){try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}}return o}
 try{const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(!prefOff&&this===localStorage&&PREFK.includes(k)&&ACC){clearTimeout(prefT);prefT=setTimeout(()=>accPatch({prefs:prefsGet()}),800)}}}catch(e){}
 function prefsLoad(){if(!ACC)return;if(!ACC.prefs){const o=prefsGet();if(Object.keys(o).length)accPatch({prefs:o});return}

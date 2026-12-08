@@ -1,7 +1,7 @@
 // ---------- mapa nuevo del cementerio (prueba): se carga junto al escenario actual ----------
 // el GLB (Draco) va en 4 trozos de menos de 15 MB; se guardan en la caché del navegador para no descargarlos otra vez
 const CEM_V='cem2',CEM_PARTS=[0,1,2,3].map(i=>`stage/cementerio/cementerio_${i}.txt`);
-let CEM=null,cemOn=(()=>{try{return localStorage.getItem('lgc:cem')==='1'}catch(e){return false}})(),CEM_SC=null;   /* 8-dic-2026 (lo pidió David): por defecto el cementerio sencillo de ladrillos; el grande solo se baja si se pulsa M */
+let CEM=null,cemOn=(()=>{try{return localStorage.getItem('lgc:cem2')==='1'}catch(e){return false}})(),CEM_SC=null;   /* 8-dic-2026 (lo pidió David): por defecto el cementerio sencillo de ladrillos; el grande solo se baja si se pulsa M */
 async function cemFetch(u){let c=null;try{c=await caches.open('lgc-'+CEM_V)}catch(e){}
   if(c){try{const r=await c.match(u);if(r)return await r.arrayBuffer()}catch(e){}}
   const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);const bs=atob((await r.text()).trim()),ua=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)ua[i]=bs.charCodeAt(i);const b=ua.buffer;
@@ -120,7 +120,7 @@ function applyArena(){if(!R3)return;if(CEM)CEM.visible=cemOn;cemFog()}
 // pide el nivel del castillo; al soltarlo, js/mapas.js decide cuándo volver al cementerio
 function setArena(on){ARENA_ON=on;if(on)mapaPon('Map_Castillo')}
 function cemFog(){if(!R3)return;const big=!!(CEM&&cemOn)||MAP_ACT!=='Map_Cementerio';R3.scene.traverse(o=>{if(o.userData.oldFloor)o.visible=!big});const f=R3.scene&&R3.scene.fog||R3.dyn.parent.fog;if(f)f.density=(MAP_ACT==='Map_Castillo'?.004:big?.012:.03)*(typeof camFix!=='undefined'&&camFix?.3:1);   /* v653: cámara fija = más lejos, menos niebla */R3.cam.far=big?3000:120;R3.cam.updateProjectionMatrix()}
-addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')&&(CEM||CEM_SC)){cemOn=!cemOn;if(CEM)CEM.visible=cemOn;else if(cemOn)loadCementerio(CEM_SC);try{localStorage.setItem('lgc:cem',cemOn?'1':'0')}catch(_){}cemFog();toast(cemOn?'Mapa nuevo del cementerio: visible (M para ocultarlo)':'Mapa nuevo oculto (M para verlo)')}});
+addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')&&(CEM||CEM_SC)){cemOn=!cemOn;if(CEM)CEM.visible=cemOn;else if(cemOn)loadCementerio(CEM_SC);try{localStorage.setItem('lgc:cem2',cemOn?'1':'0')}catch(_){}cemFog();toast(cemOn?'Mapa nuevo del cementerio: visible (M para ocultarlo)':'Mapa nuevo oculto (M para verlo)')}});
 /* ---------- estado ---------- */
 let mode=null,db=undefined,ref=null,code='',me=null,S=null,unsub=null;
 let draft={},pick=null,sel=null,shownFor=null;

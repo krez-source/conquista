@@ -3,7 +3,7 @@
    - Lo demás (dibujos, música, sonidos, escenario): de la copia guardada ('lgc-todo', la misma de la precarga); si no está, se baja y se guarda.
    - Música con trozos (Range): se sirve el trozo desde la copia guardada.
    - Firebase (online) no se toca. */
-const V = 'v2', APP = 'lgc-app', TODO = 'lgc-todo', EXT = 'lgc-ext';
+const V = 'v3', APP = 'lgc-app', TODO = 'lgc-todo', EXT = 'lgc-ext';
 const CODIGO = /\.(html|js|css|json|webmanifest)$|\/$/;
 const FUERA = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com\/firebasejs)\//;
 
