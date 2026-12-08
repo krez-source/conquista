@@ -836,7 +836,7 @@ function init3D(){
     if(FX.length)for(let i=FX.length-1;i>=0;i--)if(!FX[i](t))FX.splice(i,1);
     if(R3.cine)R3.cine(t);
     if(R3.selObj)R3.selObj.position.y=.15+Math.sin(t/250)*.05;
-    cardFace();if(!FPSNO&&(!VSC.length||(R3.vsSkip=(R3.vsSkip||0)+1)%4===0))renderer.render(scene,cam)};   // durante un combate el tablero de detrás casi no se ve: se redibuja 1 de cada 4
+    cardFace();if(!FPSNO&&!(typeof showCards!=='undefined'&&showCards&&document.getElementById('gal'))/* con el compendio abierto (tapa toda la pantalla) el tablero no se dibuja */&&(!VSC.length||(R3.vsSkip=(R3.vsSkip||0)+1)%4===0))renderer.render(scene,cam)};   // durante un combate el tablero de detrás casi no se ve: se redibuja 1 de cada 4
   requestAnimationFrame(tick);
 }
 // el dado de maná queda a la misma altura que la barra de Terminar turno

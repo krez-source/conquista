@@ -440,3 +440,5 @@ html.movil body.cornui .topbar .turn .dot{width:8px;height:8px;flex:0 0 auto}
 /* móvil con pantalla de 820 o menos: el panel de información sigue a la derecha, pequeño (la regla de pantallas estrechas lo ponía abajo a lo ancho) */
 html.movil .side{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:auto;width:300px}
 html.movil body:not(.hassb) .side{top:calc(env(safe-area-inset-top,0px) + 74px)}
+/* compendio: hueco de la carta mientras se monta (galLazy) */
+.gci img[data-gl]{aspect-ratio:2/3;background:linear-gradient(160deg,#ffffff0d,#ffffff04);border-radius:8px;border:1px solid #ffffff12}

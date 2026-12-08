@@ -318,9 +318,13 @@ function bindRules(){const c=document.getElementById('rclose');if(c)c.onclick=()
 let showCards=false,cardsAll=false;
 const SHORTD=t=>DESC20(t).replace(/<[^>]+>/g,'');
 let galSide='blue';
+/* 8-dic-2026 (lo pidió David): en el compendio las cartas se montan de una en una después de enseñar la página (antes se montaban todas de golpe y el móvil se quedaba parado al cambiar de facción) */
+const GLPIX='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';let GLGEN=0;
+function galLazy(){const gen=++GLGEN,L=[...document.querySelectorAll('#gal img[data-gl]')];
+  const step=()=>{if(gen!==GLGEN)return;const im=L.shift();if(!im)return;if(im.isConnected&&im.dataset.gl){const fg=im.closest('figure.gc');im.src=bigImg(fg.dataset.t,fg.dataset.c);im.removeAttribute('data-gl')}setTimeout(step,0)};setTimeout(step,30)}
 function cardsHTML(){
   const st=t=>t==='B'?'Runa fija':t==='F'?'♥ 30':`⚔ ${T[t].r} · ♥ ${T[t].hp}`;
-  const fig=(t,col)=>`<figure class="gc ${col}" data-t="${t}" data-c="${col}" style="cursor:zoom-in"><div class="gci"><img src="${bigImg(t,col)}" alt="${N(t,col)}" loading="lazy"></div>
+  const fig=(t,col)=>`<figure class="gc ${col}" data-t="${t}" data-c="${col}" style="cursor:zoom-in"><div class="gci">${(u=>u?`<img src="${u}" alt="${N(t,col)}">`:`<img src="${GLPIX}" data-gl="1" alt="${N(t,col)}">`)(bigImg(t,col,null,false,undefined,1))}</div>
       <figcaption><b>${N(t,col)}</b><span class="gst">${st(t)}</span><div class="gabs">${DESC2(t,col)}</div></figcaption></figure>`;
   const types=[...(galSide==='pac'&&!cardsAll?ORDER_P:galSide==='drg'&&!cardsAll?ORDER_D:galSide==='alb'&&!cardsAll?ORDER_A:galSide==='tox'&&!cardsAll?ORDER_T:galSide==='fur'&&!cardsAll?ORDER_F:galSide==='crm'&&!cardsAll?ORDER_C:galSide==='bos'&&!cardsAll?ORDER_W:galSide==='ena'&&!cardsAll?ORDER_E:cardsAll?ORDER:ORDER_L)].reverse();
   const body=cardsAll
@@ -340,10 +344,10 @@ function bindCards(){const g=document.getElementById('gal');if(!g)return;
   document.getElementById('gB').onclick=()=>side('blue');document.getElementById('gR').onclick=()=>side('red');document.getElementById('gP').onclick=()=>side('pac');document.getElementById('gD').onclick=()=>side('drg');document.getElementById('gA').onclick=()=>side('alb');document.getElementById('gT').onclick=()=>side('tox');document.getElementById('gF').onclick=()=>side('fur');document.getElementById('gC').onclick=()=>side('crm');document.getElementById('gW').onclick=()=>side('bos');document.getElementById('gE').onclick=()=>side('ena');
   
   g.onclick=e=>{if(e.target===g){showCards=false;render()}};
-  g.querySelectorAll('figure.gc').forEach(fg=>fg.onclick=e=>{e.stopPropagation();galZoom(fg)})}
+  g.querySelectorAll('figure.gc').forEach(fg=>fg.onclick=e=>{e.stopPropagation();galZoom(fg)});galLazy()}
 // compendio: la carta viaja de la colección al centro, en grande y con su ficha; clic fuera = vuelve a su sitio
 let GZ=null;
-function galZoom(fg){if(GZ)return;const t=fg.dataset.t,col=fg.dataset.c,im=fg.querySelector('img'),r0=im.getBoundingClientRect();try{sfx.select()}catch(e){}
+function galZoom(fg){if(GZ)return;{const i0=fg.querySelector('img');if(i0&&i0.dataset.gl){i0.src=bigImg(fg.dataset.t,fg.dataset.c);i0.removeAttribute('data-gl')}}const t=fg.dataset.t,col=fg.dataset.c,im=fg.querySelector('img'),r0=im.getBoundingClientRect();try{sfx.select()}catch(e){}
   const ov=document.createElement('div');ov.className='gzov';ov.innerHTML=`<img class="gzim" src="${im.src}" alt=""><div class="gzp insp ${col}"><div class="ip"><div class="in">${nameHTML(t,col)}</div><div class="is">Ejército ${DELA(ADV?CN[col]:FACN[col]||CN[col])}</div><div class="idiv"></div>
     <div class="ist"><span class="a">⚔ ${t==='B'?'Mortal':T[t].r}</span><span class="h">♥ ${t==='B'?'—':T[t].hp}</span></div>
     <div class="il">Habilidades</div><div class="it">${DESC2(t,col)}</div><div class="il">Movimiento</div><div class="it">${MOVE(t)}.</div></div></div>`;

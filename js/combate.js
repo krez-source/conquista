@@ -982,7 +982,7 @@ function altRefresh(){inspK=null;if(typeof render==='function')render();const el
 let lastInsp=null;
 // inspector de carta: arriba a la izquierda, carta grande y nítida con su ficha debajo
 const BIGIMG={};
-function bigImg(t,col,hp,back,fr){fr=advFr(col,fr);const k=back?'b'+col:t+col+(hp==null?'':'h'+hp)+fr;if(BIGIMG[k])return BIGIMG[k];
+function bigImg(t,col,hp,back,fr,peek){fr=advFr(col,fr);const k=back?'b'+col:t+col+(hp==null?'':'h'+hp)+fr;if(BIGIMG[k])return BIGIMG[k];if(peek)return'';   /* peek: solo si ya está hecha (compendio, que las va haciendo poco a poco) */
   try{const src=back?backTex(col).image:faceTex(t,col,hp,fr).image;return BIGIMG[k]=src.toDataURL('image/webp',.92)}catch(e){return''}}
 let inspK=null;
 // área bajo una carta: la carta grande de la izquierda se ve envuelta en una nube del color del área
