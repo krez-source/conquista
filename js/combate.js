@@ -806,7 +806,7 @@ function camoSave(){try{localStorage.setItem(CAMK,JSON.stringify(CAMO))}catch(e)
 /* v804 (lo pidió David): con el turno y los avisos arriba a la izquierda y los puntos y botones abajo a la izquierda (body.cornui),
    la cámara fija usa casi toda la altura de la pantalla y deja libre solo la columna de la izquierda: el tablero se ve más cerca. */
 function uiBox(){const vw=innerWidth,vh=innerHeight,top=document.querySelector('.top,.topbar'),bot=document.querySelector('.bottom'),hn=document.querySelector('.hint'),
-    side=document.querySelector('.side'),sr0=side&&side.offsetParent?side.getBoundingClientRect():null,sr=sr0&&sr0.width<vw*.5?sr0:null/* pantalla estrecha: el panel va abajo a lo ancho, no quita columna */,x1=sr?sr.left-14:vw-14,hb=hn&&hn.offsetParent?hn.getBoundingClientRect().bottom+8:0;
+    side=document.querySelector('.side'),sr0=side&&side.offsetParent?side.getBoundingClientRect():null,sr=!MOVIL&&sr0&&sr0.width<vw*.5?sr0:null/* móvil: el panel va encima del tablero, pequeño, y no lo mueve *//* pantalla estrecha: el panel va abajo a lo ancho, no quita columna */,x1=sr?sr.left-14:vw-14,hb=hn&&hn.offsetParent?hn.getBoundingClientRect().bottom+8:0;
   if(!document.body.classList.contains('cornui'))return{x0:14,x1,y0:Math.max((top?top.getBoundingClientRect().bottom:60)+30,hb),y1:(bot&&bot.offsetParent?bot.getBoundingClientRect().top:vh-80)-8};
   const hs=document.body.classList.contains('hassb'),y0=(hs?5:(top?top.getBoundingClientRect().bottom:60)+6)+CAM_CM;   /* v809: deshecho lo de v808 (la vista queda como en v806) */
   return{x0:14,x1,y0,y1:vh-5-CAM_CM}}   /* v805: casi al ras de arriba y abajo; v812: ~1 cm más de margen */

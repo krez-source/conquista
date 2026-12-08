@@ -431,3 +431,6 @@ html.movil body.hassb .sidetab{transform:scale(.55);transform-origin:top right;t
 html.movil body.cornui .hint{zoom:.8;max-width:240px!important}
 html.movil body.cornui .bottom{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important;left:max(10px,env(safe-area-inset-left,0px))!important;right:auto!important;transform:none!important;flex-direction:column!important;align-items:stretch!important;padding:6px!important;zoom:.85}
 html.movil body.cornui .bottom .mana{left:50%!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important}
+/* móvil: el panel de información (carta y habilidades) entero, del mismo tamaño que el marcador, debajo de él; no mueve el tablero (uiBox no lo cuenta) */
+html.movil .side{transform:scale(.55);transform-origin:top right;width:300px;max-height:calc((100% - 96px)/.55)}
+html.movil body.hassb .side{max-height:calc((100% - 34px - var(--sbh,120px))/.55)}
