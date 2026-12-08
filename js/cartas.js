@@ -525,9 +525,9 @@ const GFXP={muybajo:{res:.5,sh:0,an:1,fx:0,glow:0,fog:0,fps:30},bajo:{res:.75,sh
 const GFXN=[['muybajo','Muy bajo'],['bajo','Bajo'],['medio','Medio'],['alto','Alto'],['muyalto','Muy alto'],['custom','Personalizado']];
 /* 8-dic-2026 (lo pidió David): en el móvil, gráficos ligeros por defecto (sin sombras, ni niebla, ni partículas, menos resolución, 30 FPS, sin figuras de cubitos)
    y guardados aparte ('lgc:gfxm', no va con la cuenta) para que no le lleguen los del PC */
-const MOVIL=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)}catch(e){return false}})(),GFXK=MOVIL?'lgc:gfxm':'lgc:gfx';
+const MOVIL=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)}catch(e){return false}})(),GFXK=MOVIL?'lgc:gfxm2':'lgc:gfx';   /* 8-dic-2026 (lo pidió David): móvil por defecto Personalizado: resolución 100 %, sin sombras, texturas altas, sin partículas, niebla ni brillo, 30 FPS y suavizado (clave nueva para que llegue también a quien ya tenía la vieja) */
 if(MOVIL)window.VOX_OFF=1;
-let GFX=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem(GFXK)||'null')}catch(e){}return Object.assign(MOVIL?{pre:'muybajo',...GFXP.muybajo,res:.6,glow:1,fpsShow:0,gpu:1,aa:0}:{pre:'alto',...GFXP.alto,fpsShow:0,gpu:1,aa:1},v||{})})();delete GFX.rl;
+let GFX=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem(GFXK)||'null')}catch(e){}return Object.assign(MOVIL?{pre:'custom',res:1,sh:0,an:8,fx:0,fog:0,glow:0,fps:30,fpsShow:0,gpu:1,aa:1}:{pre:'alto',...GFXP.alto,fpsShow:0,gpu:1,aa:1},v||{})})();delete GFX.rl;
 function gfxSave(){try{localStorage.setItem(GFXK,JSON.stringify(GFX))}catch(e){}}
 function gfxApply(){if(!R3)return;const r=R3.renderer;
   r.setPixelRatio(Math.max(.4,Math.min(3,Math.min(devicePixelRatio,2)*GFX.res)));try{resize3D()}catch(e){}
