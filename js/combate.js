@@ -797,7 +797,7 @@ function boardBattle(V){const L=S.last,h=L.heal,b=L.battle;BBRUN=true;
 let prevPos={};
 // seguir con la cámara la carta que acaba de mover el rival y volver después
 // cámara fija: encuadra todo el tablero desde tu lado, sin girar, sin zoom y sin seguir al rival
-const CFK=MOVIL?'lgc:camfixm':'lgc:camfix',CAMK=MOVIL?'lgc:camom':'lgc:camo',CAMD=MOVIL?{fov:65,zoom:.8,tilt:.873,view:null}:{fov:32,zoom:1,tilt:.92,view:null};   /* 8-dic-2026 (lo pidió David): en el móvil la cámara se guarda aparte (no va con la cuenta) y por defecto 65°, 80 %, 50° (con 60 % se cortaba el tablero) */
+const CFK=MOVIL?'lgc:camfixm':'lgc:camfix',CAMK=MOVIL?'lgc:camom':'lgc:camo',CAMD=MOVIL?{fov:65,zoom:.8,tilt:1.047,view:null}:{fov:32,zoom:1,tilt:.92,view:null};   /* 8-dic-2026 (lo pidió David): en el móvil la cámara se guarda aparte (no va con la cuenta) y por defecto 65°, 80 %, 60° de inclinación (antes 50°; con 60 % de distancia se cortaba el tablero) */
 let camFix=(()=>{try{const v=localStorage.getItem(CFK);return v===null?MOVIL:v==='1'}catch(e){return MOVIL}})();   /* en el móvil, cámara fija por defecto */
 let CAMO=(()=>{try{return Object.assign({...CAMD},JSON.parse(localStorage.getItem(CAMK)||'{}'))}catch(e){return{...CAMD}}})();
 function camoSave(){try{localStorage.setItem(CAMK,JSON.stringify(CAMO))}catch(e){}}
