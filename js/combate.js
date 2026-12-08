@@ -797,9 +797,10 @@ function boardBattle(V){const L=S.last,h=L.heal,b=L.battle;BBRUN=true;
 let prevPos={};
 // seguir con la cámara la carta que acaba de mover el rival y volver después
 // cámara fija: encuadra todo el tablero desde tu lado, sin girar, sin zoom y sin seguir al rival
-let camFix=(()=>{try{const v=localStorage.getItem('lgc:camfix');return v===null?MOVIL:v==='1'}catch(e){return MOVIL}})();   /* en el móvil, cámara fija por defecto */
-let CAMO=(()=>{try{return Object.assign({fov:32,zoom:1,tilt:.92,view:null},JSON.parse(localStorage.getItem('lgc:camo')||'{}'))}catch(e){return{fov:32,zoom:1,tilt:.92,view:null}}})();
-function camoSave(){try{localStorage.setItem('lgc:camo',JSON.stringify(CAMO))}catch(e){}}
+const CFK=MOVIL?'lgc:camfixm':'lgc:camfix',CAMK=MOVIL?'lgc:camom':'lgc:camo',CAMD=MOVIL?{fov:65,zoom:.8,tilt:.873,view:null}:{fov:32,zoom:1,tilt:.92,view:null};   /* 8-dic-2026 (lo pidió David): en el móvil la cámara se guarda aparte (no va con la cuenta) y por defecto 65°, 80 %, 50° (con 60 % se cortaba el tablero) */
+let camFix=(()=>{try{const v=localStorage.getItem(CFK);return v===null?MOVIL:v==='1'}catch(e){return MOVIL}})();   /* en el móvil, cámara fija por defecto */
+let CAMO=(()=>{try{return Object.assign({...CAMD},JSON.parse(localStorage.getItem(CAMK)||'{}'))}catch(e){return{...CAMD}}})();
+function camoSave(){try{localStorage.setItem(CAMK,JSON.stringify(CAMO))}catch(e){}}
 /* v714 (lo pidió David): con la cámara fija, si la última fila (o la primera) queda tapada por la barra de abajo o la de arriba,
    la vista sube/baja y, si no cabe, se aleja un poco, hasta que se vean todas las casillas enteras. Vale también con la vista guardada y el zoom. */
 /* v804 (lo pidió David): con el turno y los avisos arriba a la izquierda y los puntos y botones abajo a la izquierda (body.cornui),
@@ -818,7 +819,7 @@ function uiRects(){if(!document.body.classList.contains('cornui'))return[];const
     if(r.width&&r.left<vw*.3)L.push({a:(r.left-6)/vw*2-1,b:(r.right+10)/vw*2-1,c:1-(r.bottom+6)/vh*2,d:1-(r.top-6)/vh*2})}return L}
 function uiOver(cam,pts,R){cam.updateMatrixWorld();const q=[pts[0],pts[1],pts[3],pts[2]].map(p=>p.clone().project(cam)),inQ=(x,y)=>{let sg=0;for(let i=0;i<4;i++){const A=q[i],B=q[(i+1)%4],c=(B.x-A.x)*(y-A.y)-(B.y-A.y)*(x-A.x);if(c===0)continue;const g=c>0?1:-1;if(sg&&g!==sg)return false;sg=g}return true};
   for(const r of R){if([[r.b,r.c],[r.b,r.d],[r.a,r.c],[r.a,r.d]].some(([x,y])=>inQ(x,y)))return true;if(q.some(v=>v.x>=r.a&&v.x<=r.b&&v.y>=r.c&&v.y<=r.d))return true}return false}
-function camKeep(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;
+function camKeep(V){if(MOVIL&&S&&S.phase==='setup')return;   /* móvil al colocar: se enfoca tu mitad, no todo el tablero */const{cam,ctr}=R3;const s=V==='red'?-1:1;
   const fF=RAPM&&FIELD,ra=fF?fF.r0:0,rb=fF?fF.r1:ROWS-1,ca=fF?fF.c0:0,cb=fF?fF.c1:COLS-1;
   const pts=[[ra-.5,ca-.5],[rb+.5,ca-.5],[ra-.5,cb+.5],[rb+.5,cb+.5]].map(([r,c])=>{const w=W(r,c);return new THREE.Vector3(w.x,0,w.z)});
   const vh=innerHeight,{y0,y1}=uiBox(),Tt=1-y0/vh*2,B=1-y1/vh*2,m=.01;
@@ -836,7 +837,9 @@ function camKeep(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;
 function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;
   if(CAMO.view){const v=CAMO.view;if(cam.fov!==v.fov){cam.fov=v.fov;cam.updateProjectionMatrix()}cam.position.set(v.p[0]*s,v.p[1],v.p[2]*s);ctr.target.set(v.t[0]*s,v.t[1],v.t[2]*s);cam.lookAt(ctr.target);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}return}
   if(cam.fov!==CAMO.fov){cam.fov=CAMO.fov;cam.updateProjectionMatrix()}
-  const fF=RAPM&&FIELD,ra=fF?fF.r0:0,rb=fF?fF.r1:ROWS-1,ca=fF?fF.c0:0,cb=fF?fF.c1:COLS-1;
+  const fF=RAPM&&FIELD,ca=fF?fF.c0:0,cb=fF?fF.c1:COLS-1;let ra=fF?fF.r0:0,rb=fF?fF.r1:ROWS-1;
+  /* móvil, al colocar: solo la mitad del tablero de tu lado, más cerca (todo el tablero se veía diminuto encima de la bandeja de cartas) */
+  if(MOVIL&&S&&S.phase==='setup'){const h=Math.ceil((rb-ra+1)/2);if(W(rb,ca).z*s>W(ra,ca).z*s)ra=rb-h+1;else rb=ra+h-1}
   const pts=[[ra-.5,ca-.5],[rb+.5,ca-.5],[ra-.5,cb+.5],[rb+.5,cb+.5]].map(([r,c])=>{const w=W(r,c);return new THREE.Vector3(w.x,0,w.z)});
   const mid=pts.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(.25),A=CAMO.tilt,dir=new THREE.Vector3(0,Math.sin(A),Math.cos(A)*s);
   // zona libre de la pantalla (sin la barra de arriba, el panel derecho ni la barra de abajo), en coordenadas -1..1
@@ -867,11 +870,11 @@ function camPanel(){let el=document.getElementById('campan');if(el){el.remove();
     <div class="row"><button id="cpreset">Por defecto</button><button id="cpx">Cerrar</button></div>`;
     const apply=()=>{camoSave();if(camFix&&R3&&curV)fixCam(curV);draw()};
     el.querySelector('#cpsave').onclick=()=>{if(!R3)return;const s=curV==='red'?-1:1,c=R3.cam.position,t=R3.ctr.target;
-      CAMO.view={p:[c.x*s,c.y,c.z*s],t:[t.x*s,t.y,t.z*s],fov:R3.cam.fov};if(!camFix){camFix=true;ls.set('lgc:camfix','1');R3.side=null}apply();render();toast('Punto de vista guardado: la cámara se queda ahí.')};
+      CAMO.view={p:[c.x*s,c.y,c.z*s],t:[t.x*s,t.y,t.z*s],fov:R3.cam.fov};if(!camFix){camFix=true;ls.set(CFK,'1');R3.side=null}apply();render();toast('Punto de vista guardado: la cámara se queda ahí.')};
     const d=el.querySelector('#cpdel');if(d)d.onclick=()=>{CAMO.view=null;apply()};
-    const live=(id,f)=>{const i=el.querySelector(id);i.oninput=()=>{f(+i.value);CAMO.view=null;camoSave();if(!camFix){camFix=true;ls.set('lgc:camfix','1');if(R3)R3.side=null;render()}if(R3&&curV)fixCam(curV);i.previousElementSibling.textContent=id==='#cpfov'?CAMO.fov+'°':id==='#cpzoom'?Math.round(CAMO.zoom*100)+'%':Math.round(CAMO.tilt*57.3)+'°'};i.onchange=draw};
+    const live=(id,f)=>{const i=el.querySelector(id);i.oninput=()=>{f(+i.value);CAMO.view=null;camoSave();if(!camFix){camFix=true;ls.set(CFK,'1');if(R3)R3.side=null;render()}if(R3&&curV)fixCam(curV);i.previousElementSibling.textContent=id==='#cpfov'?CAMO.fov+'°':id==='#cpzoom'?Math.round(CAMO.zoom*100)+'%':Math.round(CAMO.tilt*57.3)+'°'};i.onchange=draw};
     live('#cpfov',v=>CAMO.fov=v);live('#cpzoom',v=>CAMO.zoom=v/100);live('#cptilt',v=>CAMO.tilt=v/57.3);
-    el.querySelector('#cpreset').onclick=()=>{CAMO={fov:32,zoom:1,tilt:.92,view:null};apply()};
+    el.querySelector('#cpreset').onclick=()=>{CAMO={...CAMD};apply()};
     el.querySelector('#cpx').onclick=()=>el.remove()};
   draw()}
 let follow=(()=>{try{return localStorage.getItem('lgc:follow')!=='0'}catch(e){return true}})();

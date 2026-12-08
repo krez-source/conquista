@@ -304,7 +304,7 @@ body.kcine .hud,body.kcine .bottom,body.kcine .top,body.kcine .insp,body.kcine .
 .ab{padding:7px 9px;margin:5px 0;border-left:2px solid #d8b45a66;background:#ffffff08;border-radius:0 6px 6px 0}.ab .ak{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#a99060;margin-bottom:1px}.ab>b{display:block;font-size:14px;color:#fff}.ab .ak b{display:inline}.ab .ad{display:block;font-size:12.5px;line-height:1.4;color:#d9d0c0}
 .insp .inote{font-family:'IM Fell English',Georgia,serif;font-style:italic;font-size:13px;color:#b8aa90;margin-top:8px}
 @media (max-height:760px){.insp .ic{width:170px}}
-@media (max-width:700px){.insp{display:none}}
+@media (max-width:700px){.insp:not(.gzp){display:none}}
 .ct-h{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:8px}
 .ct-h b{font-family:var(--display);font-size:18px}.ct-h small{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .ct-h.red b{color:#ff8a7a}.ct-h.blue b{color:#8fb2ff}

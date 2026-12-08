@@ -659,8 +659,9 @@ function sbName(col){if(mode==='online')return S['name_'+col]||CN[col];if(mode==
 function odoSet(el,v){const s=String(Math.max(0,v|0)).padStart(4,'0');if(el.children.length!==s.length){el.innerHTML=[...s].map(()=>'<i><b>'+[0,1,2,3,4,5,6,7,8,9].map(n=>'<span>'+n+'</span>').join('')+'</b></i>').join('')}
   [...s].forEach((d,i)=>{el.children[i].firstChild.style.transform='translateY('+(-1.1*d)+'em)'})}
 const fmtT=ms=>{ms=Math.max(0,ms);const t=Math.ceil(ms/1000);return (t/60|0)+':'+String(t%60).padStart(2,'0')};
-let ICOMP=(()=>{try{return localStorage.getItem('lgc:icomp')==='1'}catch(e){return false}})();   // botones recogidos en el engranaje
-let SBON=(()=>{try{return localStorage.getItem('lgc:sb')==='1'}catch(e){return false}})();   // marcador: oculto por defecto; se enseña con su botón
+const SBK=MOVIL?'lgc:sbm':'lgc:sb',ICK=MOVIL?'lgc:icompm':'lgc:icomp';   /* móvil: marcador y botones recogidos por defecto, guardados aparte */
+let ICOMP=(()=>{try{const v=localStorage.getItem(ICK);return v===null?MOVIL:v==='1'}catch(e){return MOVIL}})();   // botones recogidos en el engranaje
+let SBON=(()=>{try{const v=localStorage.getItem(SBK);return v===null?MOVIL:v==='1'}catch(e){return MOVIL}})();   // marcador: oculto por defecto; se enseña con su botón
 let SBBT=0;   // borde inferior real del marcador: el panel de info se coloca justo debajo
 function sbTick(){const on=!!(SBON&&S&&mode&&!STORY&&!RIVAL&&(S.phase==='play'||S.phase==='over')&&S.dmg);SB.classList.toggle('on',on);document.body.classList.toggle('hassb',on);document.body.classList.toggle('icomp',!on&&ICOMP);if(!on){sbKey='';return}
   const k=S.rule==='kills',ord=mode==='ai'?[HUC(),AIC()]:mode==='online'&&me?[me,other(me)]:['red','blue'];
@@ -732,10 +733,10 @@ if(BOSSM){let k=0;const iv=setInterval(()=>{if(typeof R3==='undefined'||!R3)retu
 const COIN_PRE=['tu','rival','luz','osc'].map(n=>{const i=new Image();i.src='ui/moneda_'+n+'.webp';return i});
 
 // botón del marcador: lo enseña u oculta (y se guarda)
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sbtg');if(!b)return;SBON=!SBON;try{localStorage.setItem('lgc:sb',SBON?'1':'0')}catch(_){}if(!SBON)document.body.classList.remove('gopen');try{sbTick()}catch(_){}render()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#sbtg');if(!b)return;SBON=!SBON;try{localStorage.setItem(SBK,SBON?'1':'0')}catch(_){}if(!SBON)document.body.classList.remove('gopen');try{sbTick()}catch(_){}render()});
 
 // recoger / abrir los botones de arriba (sin marcador): la flecha los recoge en el engranaje y el engranaje los abre
-document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#icol,#gear');if(!c)return;if(document.body.classList.contains('hassb'))return;ICOMP=c.id==='icol';try{localStorage.setItem('lgc:icomp',ICOMP?'1':'0')}catch(_){}document.body.classList.toggle('icomp',ICOMP);document.body.classList.remove('gopen')},true);
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#icol,#gear');if(!c)return;if(document.body.classList.contains('hassb'))return;ICOMP=c.id==='icol';try{localStorage.setItem(ICK,ICOMP?'1':'0')}catch(_){}document.body.classList.toggle('icomp',ICOMP);document.body.classList.remove('gopen')},true);
 
 // botón de Opciones (menú principal y fila de arriba)
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#gfxbtn,#gfxbtn2'))gfxUI()});

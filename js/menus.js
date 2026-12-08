@@ -30,10 +30,10 @@ function prefsLoad(){if(!ACC)return;if(!ACC.prefs){const o=prefsGet();if(Object.
   prefOff=true;try{for(const k in ACC.prefs)if(PREFK.includes(k))localStorage.setItem(k,ACC.prefs[k])}catch(e){}prefOff=false;
   try{const v=JSON.parse(localStorage.getItem('lgc:glow'));if(v&&v.me&&v.foe)GLOWP=v}catch(e){}
   try{const v=JSON.parse(localStorage.getItem('lgc:frame'));if(v&&v.me&&v.foe)FRAMEP=v}catch(e){}
-  try{CAMO=Object.assign({fov:32,zoom:1,tilt:.92,view:null},JSON.parse(localStorage.getItem('lgc:camo')||'{}'))}catch(e){}
-  try{const v=localStorage.getItem('lgc:camfix');camFix=v===null?MOVIL:v==='1';if(R3)R3.side=null}catch(e){}
+  if(!MOVIL){try{CAMO=Object.assign({...CAMD},JSON.parse(localStorage.getItem(CAMK)||'{}'))}catch(e){}
+  try{const v=localStorage.getItem(CFK);camFix=v===null?MOVIL:v==='1';if(R3)R3.side=null}catch(e){}}
   if(!MOVIL)try{const v=JSON.parse(localStorage.getItem('lgc:gfx')||'null');if(v){Object.assign(GFX,v);gfxApply()}}catch(e){}
-  try{SBON=localStorage.getItem('lgc:sb')==='1';ICOMP=localStorage.getItem('lgc:icomp')==='1'}catch(e){}
+  if(!MOVIL)try{SBON=localStorage.getItem('lgc:sb')==='1';ICOMP=localStorage.getItem('lgc:icomp')==='1'}catch(e){}
   try{const v=JSON.parse(localStorage.getItem('lgc:opt')||'null');if(v)OPT=v}catch(e){}
   try{const v=JSON.parse(localStorage.getItem('lgc:aiopt')||'null');if(v)AIOPT=v}catch(e){}
   try{refreshThumbs()}catch(e){}}
@@ -510,7 +510,7 @@ function render(){
   document.getElementById('camset').onclick=e=>{e.stopPropagation();camPanel()};
   {const vs=document.getElementById('vson');if(vs)vs.onclick=()=>{VSON=!VSON;try{localStorage.setItem('lgc:vson',VSON?'1':'0')}catch(e){}render()}}
   {const dp=document.getElementById('depie');if(dp)dp.onclick=()=>{DEPIE=!DEPIE;try{localStorage.setItem('lgc:depie',DEPIE?'1':'0')}catch(e){}render()}}
-  document.getElementById('cfix').onclick=()=>{camFix=!camFix;ls.set('lgc:camfix',camFix?'1':'0');if(R3){R3.follow=null;R3.ctr.enabled=!camFix;
+  document.getElementById('cfix').onclick=()=>{camFix=!camFix;ls.set(CFK,camFix?'1':'0');if(R3){R3.follow=null;R3.ctr.enabled=!camFix;
     // al soltar la cámara fija se sigue desde donde estaba, sin volver a la posición inicial
     if(camFix)R3.side=null;else{R3.side=curV;R3.ctr.maxDistance=Math.max(25,R3.cam.position.distanceTo(R3.ctr.target)+.01);R3.ctr.update()}try{cemFog()}catch(e){}}render();toast(camFix?'Cámara fija: ves todo el tablero sin mover nada.':'Cámara libre otra vez.')};
   document.getElementById('fol').onclick=()=>{follow=!follow;ls.set('lgc:follow',follow?'1':'0');toast(follow?'La cámara seguirá los movimientos del rival.':'La cámara ya no seguirá al rival.')};
