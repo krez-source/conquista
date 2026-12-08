@@ -4,6 +4,9 @@
 
 
 <title>Conquista de Castillos</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ui/icono_192.png"><link rel="apple-touch-icon" href="ui/icono_192.png"><meta name="theme-color" content="#07050a"><meta name="mobile-web-app-capable" content="yes">
+<script>/* app instalable: fuera de Claude, guarda el juego en el móvil/PC (sw.js) */
+if(!window.claude&&'serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>

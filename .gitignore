@@ -3,6 +3,8 @@
 !/.gitignore
 !/index.html
 !/conquista.html
+!/sw.js
+!/manifest.webmanifest
 !/frame_*.webp
 !/art/
 !/css/
