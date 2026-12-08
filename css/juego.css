@@ -423,3 +423,11 @@ body.cornui:not(.hassb) .bottom{top:calc(env(safe-area-inset-top,0px) + 74px);bo
 body.cornui:not(.hassb) .bottom .mana{--mw:66px;left:calc(100% + 8px);top:50%;bottom:auto;transform:translateY(-50%)}
 body.cornui:not(.hassb) .bottom .mana span{display:none}
 body.cornui:not(.hassb) .hint{top:calc(env(safe-area-inset-top,0px) + 140px)}
+
+/* 8-dic-2026 (lo pidió David): móvil (html.movil, lo pone conquista.html). Marcador pequeño; «Terminar turno» y el dado a la izquierda, en el hueco junto al tablero */
+html.movil #sb{zoom:1!important;transform:scale(.55);transform-origin:top right}
+html.movil body.hassb .icons{transform:scale(.55);transform-origin:top right;top:calc(var(--sbc,140px) - 11px)}
+html.movil body.hassb .sidetab{transform:scale(.55);transform-origin:top right;top:calc(var(--sbc,140px) - 11px)}
+html.movil body.cornui .hint{zoom:.8;max-width:240px!important}
+html.movil body.cornui .bottom{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important;left:max(10px,env(safe-area-inset-left,0px))!important;right:auto!important;transform:none!important;flex-direction:column!important;align-items:stretch!important;padding:6px!important;zoom:.85}
+html.movil body.cornui .bottom .mana{left:50%!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important}
