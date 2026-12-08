@@ -6,7 +6,7 @@
 <title>Conquista de Castillos</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ui/icono_192.png"><link rel="apple-touch-icon" href="ui/icono_192.png"><meta name="theme-color" content="#07050a"><meta name="mobile-web-app-capable" content="yes">
 <script>/* app instalable: fuera de Claude, guarda el juego en el móvil/PC (sw.js) */
-if(!window.claude&&'serviceWorker' in navigator&&location.protocol!=='file:'){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!window.__swrl){window.__swrl=1;location.reload()}});/* versión nueva del juego: se recarga sola una vez */navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>console.warn('sw',e));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}</script>
+if(!window.claude&&!window.Capacitor&&'serviceWorker' in navigator&&location.protocol!=='file:'){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!window.__swrl){window.__swrl=1;location.reload()}});/* versión nueva del juego: se recarga sola una vez */navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>console.warn('sw',e));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>

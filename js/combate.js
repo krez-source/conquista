@@ -797,7 +797,7 @@ function boardBattle(V){const L=S.last,h=L.heal,b=L.battle;BBRUN=true;
 let prevPos={};
 // seguir con la cámara la carta que acaba de mover el rival y volver después
 // cámara fija: encuadra todo el tablero desde tu lado, sin girar, sin zoom y sin seguir al rival
-let camFix=(()=>{try{return localStorage.getItem('lgc:camfix')==='1'}catch(e){return false}})();
+let camFix=(()=>{try{const v=localStorage.getItem('lgc:camfix');return v===null?MOVIL:v==='1'}catch(e){return MOVIL}})();   /* en el móvil, cámara fija por defecto */
 let CAMO=(()=>{try{return Object.assign({fov:32,zoom:1,tilt:.92,view:null},JSON.parse(localStorage.getItem('lgc:camo')||'{}'))}catch(e){return{fov:32,zoom:1,tilt:.92,view:null}}})();
 function camoSave(){try{localStorage.setItem('lgc:camo',JSON.stringify(CAMO))}catch(e){}}
 /* v714 (lo pidió David): con la cámara fija, si la última fila (o la primera) queda tapada por la barra de abajo o la de arriba,

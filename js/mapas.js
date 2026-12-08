@@ -62,6 +62,7 @@ async function preFetch(u){let c=null;try{c=await caches.open(PRE_CACHE);const r
   const r=await fetch(u);if(r.ok&&c)try{await c.put(u,r.clone())}catch(e){}return r}
 async function precargaInicio(){
   if(typeof ENT_SOLO!=='undefined'&&ENT_SOLO)return;
+  if(window.Capacitor)return;   /* APK: los archivos ya van dentro de la app */
   try{if(sessionStorage.getItem('lgc:preok'))return}catch(e){}
   let c=null;try{c=await caches.open(PRE_CACHE)}catch(e){return}   // sin sitio donde guardar, no se hace esperar
   const lista=PRE_LIST.filter(u=>!u.startsWith('stage/cementerio/'));

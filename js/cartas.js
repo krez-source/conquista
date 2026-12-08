@@ -526,7 +526,7 @@ const GFXN=[['muybajo','Muy bajo'],['bajo','Bajo'],['medio','Medio'],['alto','Al
 /* 8-dic-2026 (lo pidió David): en el móvil, gráficos ligeros por defecto (sin sombras, ni niebla, ni partículas, menos resolución, 30 FPS, sin figuras de cubitos)
    y guardados aparte ('lgc:gfxm', no va con la cuenta) para que no le lleguen los del PC */
 const MOVIL=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)}catch(e){return false}})(),GFXK=MOVIL?'lgc:gfxm':'lgc:gfx';
-if(MOVIL&&!window.VOX_OFF)try{window.VOX_OFF=localStorage.getItem('lgc:voxm')==='1'?0:1}catch(e){window.VOX_OFF=1}
+if(MOVIL)window.VOX_OFF=1;
 let GFX=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem(GFXK)||'null')}catch(e){}return Object.assign(MOVIL?{pre:'muybajo',...GFXP.muybajo,res:.6,glow:1,fpsShow:0,gpu:1,aa:0}:{pre:'alto',...GFXP.alto,fpsShow:0,gpu:1,aa:1},v||{})})();delete GFX.rl;
 function gfxSave(){try{localStorage.setItem(GFXK,JSON.stringify(GFX))}catch(e){}}
 function gfxApply(){if(!R3)return;const r=R3.renderer;
@@ -900,7 +900,7 @@ function makePiece(t,col,up,facing,both,hp,vk){vk=vk||col;const gk=glowKey(col),
 /* v797 (lo pidió David): cartas DE PIE en el tablero, como en «¿Quién es quién?»: la carta se levanta (un poco inclinada hacia atrás)
    y siempre mira a la cámara. Botón 🃏 de la barra de arriba para volver a tumbadas (lgc:depie = '0'). El cementerio sigue con las cartas tumbadas.
    Copia de antes en backup/v796_antes_de_pie/. */
-let DEPIE=(()=>{try{return localStorage.getItem('lgc:depie')!=='0'}catch(e){return true}})();const DEPIE_A=1.08;
+let DEPIE=MOVIL?false:(()=>{try{return localStorage.getItem('lgc:depie')!=='0'}catch(e){return true}})();   /* 8-dic-2026 (lo pidió David): en el móvil siempre tumbadas y sin figuras */const DEPIE_A=1.08;
 function cardStand(g){if(!DEPIE||!g||!g.userData||!g.userData.flip)return g;const f=g.userData.flip;f.rotation.x=DEPIE_A;f.position.y=CH/2*Math.sin(DEPIE_A)+.03;
   g.userData.stand=1;   /* v799: el giro hacia la cámara se hace en el bucle de dibujo (cardFace), ANTES de dibujar: antes, al recrear las cartas (cada clic) salían 1 fotograma sin girar y parpadeaban */
   return g}
