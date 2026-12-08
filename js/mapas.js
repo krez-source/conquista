@@ -25,6 +25,10 @@ function mapaInit(scene,OLD,tablero){
   const cofres=new Set(Object.values(R3.chests||{}).map(c=>c.g));
   MAP_OLD=OLD;MAP_BASE=new THREE.Group();MAP_BASE.name='Map_Cementerio_decorado';
   for(const o of scene.children.slice())if(!(o.isLight||o===R3.dyn||o.material&&o.material===GRIDMAT||tablero.has(o)||cofres.has(o)))MAP_BASE.add(o);
+  /* 8-dic-2026 (lo pidió David): en el móvil, fondo negro y solo tablero, cementerio y cartas (sin suelo, árboles, tumbas, farolas, vallas de fuera, luna ni partículas) para que vaya fluido */
+  if(MOVIL){scene.background=new THREE.Color(0);const B=new THREE.Box3(),c=new THREE.Vector3(),z=new THREE.Vector3();
+    for(const o of MAP_BASE.children.slice()){if(o.userData.oldFloor)continue;B.setFromObject(o);if(!B.isEmpty()){B.getCenter(c);B.getSize(z)}
+      if(o.userData.deco||o.isPoints||o.isSprite||o.name==='SueloGigante'||B.isEmpty()||Math.abs(c.x)>9||Math.abs(c.z)>9||z.x>20||z.z>20)MAP_BASE.remove(o)}}
   mapaPon(ENT_SOLO?'Map_Castillo':'Map_Cementerio');
   const t0=Date.now();let otro=0,quieto=0;
   setInterval(()=>{const q=mapaQuiere(Date.now()-t0);otro=q!==MAP_ACT?otro+1:0;if(otro>=2){otro=0;mapaPon(q)}
