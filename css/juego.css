@@ -434,3 +434,9 @@ html.movil body.cornui .bottom .mana{left:50%!important;top:auto!important;botto
 /* móvil: el panel de información (carta y habilidades) entero, del mismo tamaño que el marcador, debajo de él; no mueve el tablero (uiBox no lo cuenta) */
 html.movil .side{transform:scale(.55);transform-origin:top right;width:300px;max-height:calc((100% - 96px)/.55)}
 html.movil body.hassb .side{max-height:calc((100% - 34px - var(--sbh,120px))/.55)}
+/* 8-dic-2026 (lo pidió David): móvil, el recuadro del turno («María vs Krez · Tu turno · …») pequeño y en varias líneas para que no tape el tablero */
+html.movil body.cornui .topbar .turn{font-size:11.5px!important;letter-spacing:.02em;white-space:normal;max-width:215px;padding:5px 11px!important;border-radius:12px;line-height:1.25;gap:7px;top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.movil body.cornui .topbar .turn .dot{width:8px;height:8px;flex:0 0 auto}
+/* móvil con pantalla de 820 o menos: el panel de información sigue a la derecha, pequeño (la regla de pantallas estrechas lo ponía abajo a lo ancho) */
+html.movil .side{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:auto;width:300px}
+html.movil body:not(.hassb) .side{top:calc(env(safe-area-inset-top,0px) + 74px)}
