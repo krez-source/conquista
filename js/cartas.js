@@ -764,6 +764,8 @@ function init3D(){
     // el punto de giro queda justo en la línea de mirada: la cámara no se mueve ni gira al soltar
     let d=8;if(fwd.y<-.05)d=Math.min(20,-cam.position.y/fwd.y);d=Math.max(1,d);
     ctr.target.copy(cam.position).addScaledVector(fwd,d);ctr.enabled=true;ctr.update()};
+  /* 8-dic-2026: en pantallas táctiles, tras tocar el tablero el navegador manda un «clic» en ese mismo punto; si ahí acaba de salir el menú de ataque, elegía sola una opción. Se ignora ese clic. */
+  addEventListener('click',e=>{if(Date.now()-(window.BOARD_UP||0)<500&&e.target&&e.target.closest&&e.target.closest('.modal')){e.stopPropagation();e.preventDefault()}},true);
   el.addEventListener('pointerdown',e=>{
     if(e.button===2&&!camFix){fly.on=true;ctr.enabled=false;const eu=new THREE.Euler().setFromQuaternion(cam.quaternion,'YXZ');fly.yaw=eu.y;fly.pitch=eu.x;
       try{el.setPointerCapture(e.pointerId)}catch(_){}try{const p=el.requestPointerLock&&el.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}
@@ -794,7 +796,7 @@ function init3D(){
   el.addEventListener('wheel',e=>{if(fly.on){fly.speed=Math.max(1,Math.min(40,(fly.speed||7)*(e.deltaY<0?1.15:.87)));e.preventDefault()}},{passive:false});
   el.addEventListener('pointerup',e=>{
     if(e.button!==0)return;
-    if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;down=null;
+    if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;down=null;window.BOARD_UP=Date.now();
     {const g=graveAt(e.clientX,e.clientY);if(g){try{sfx.select()}catch(_){}showInsp('grave',g);return}}
     const rc=el.getBoundingClientRect();
     ray.setFromCamera({x:(e.clientX-rc.left)/rc.width*2-1,y:-(e.clientY-rc.top)/rc.height*2+1},cam);
