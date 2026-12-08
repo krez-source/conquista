@@ -916,7 +916,7 @@ const VOXD={},VOXC={},VOXK=new Set(['A_blue','A_red','BE_blue','B_blue','B_red',
    Cada paquete reutiliza el nombre de un archivo viejo de figura suelta (VOXF), porque no se pueden añadir archivos nuevos. Facción nueva: usar otro nombre de crm_* libre (Ku, Kz, Ni, Re, Ro, Sh, Tk, Ym) y ponerlo también en tools/voxel/paquetes.py */
 const VOXF={luz:'G_blue',osc:'crm_Ku',crm:'crm_B',alb:'crm_D',bos:'crm_Da',cas:'crm_F',drg:'crm_Hs',ena:'crm_Ji',fur:'crm_Ka',pac:'crm_Ks',tox:'crm_Kt'};
 const VOXP={},voxPack=k=>/_blue$/.test(k)?'luz':/_red$/.test(k)?'osc':k.split('_')[0];   /* v846: Luz y Oscuridad en paquetes separados (antes 'lo' juntos) */
-function voxLoad(k){const pk=voxPack(k);if(VOXP[pk])return;VOXP[pk]=1;fetch('art/vox_'+(VOXF[pk]||pk)+'.json').then(r=>r.json()).then(P=>{for(const x in P)VOXD[x]=P[x];try{if(typeof S!=='undefined'&&S&&S.phase==='play'&&!animating)render()}catch(e){}}).catch(()=>{})}
+function voxLoad(k){const pk=voxPack(k);if(VOXP[pk])return;VOXP[pk]=1;fetch('art/vox_'+(VOXF[pk]||pk)+'.json',{cache:'no-cache'}/* pregunta siempre si hay figura nueva (GitHub deja guardarla 10 min) */).then(r=>r.json()).then(P=>{for(const x in P)VOXD[x]=P[x];try{if(typeof S!=='undefined'&&S&&S.phase==='play'&&!animating)render()}catch(e){}}).catch(()=>{})}
 function voxGet(k){if(VOXC[k])return VOXC[k];const V=VOXD[k];if(!V){voxLoad(k);return null}
   const s=1.3/V.h,pal=V.pal.split(',').map(h=>new THREE.Color('#'+h).convertSRGBToLinear()),idx=[],dep=[];
   for(let i=0;i<V.w*V.h;i++){const a=V.c[i*2];idx.push(a==='.'?-1:VOXA.indexOf(a));dep.push(+V.c[i*2+1]||0)}
