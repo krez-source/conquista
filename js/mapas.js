@@ -10,7 +10,7 @@ const MAPAS={
   // menú y partidas normales
   Map_Cementerio:{titulo:'Cementerio',
     cargar(g){MAP_OLD.forEach(o=>o.visible=true);g.add(MAP_BASE);loadStage(g,MAP_OLD)},
-    listo:()=>!!(CEM&&STAGE_ROOT)},
+    listo:()=>!!((CEM||!cemOn)&&STAGE_ROOT)},
   // Ascenso al castillo y batalla especial. 'sala' = interior que marcan las 6 cajas CameraBlocking_invisible
   Map_Castillo:{titulo:'Castillo',cargar(g){loadArena(g,'stage/arena/castillo_v4.txt');mapaCielo(g)},listo(){return!!(MAP_MEM.Map_Castillo&&MAP_MEM.Map_Castillo.g.userData.listo)},
     escala:1/5.433,/* el nivel de Unreal es 5,433 veces más grande que el tamaño bueno para el tablero */sala:[-13.18,-0.11,-17.47,13.18,23.56,17.33]}
@@ -31,7 +31,8 @@ function mapaInit(scene,OLD,tablero){
     mapaMira();
     // en un menú, con el nivel puesto ya listo: se va cargando el que falta
     const enMenu=!mode||!!document.querySelector('.ascov');quieto=enMenu&&MAP_MEM[MAP_ACT]&&MAP_MEM[MAP_ACT].ok?quieto+1:0;
-    if(quieto>=14){quieto=0;const f=Object.keys(MAPAS).find(n=>!MAP_MEM[n]&&!MAPAS[n].aparte);if(f)mapaCrea(f)}},300)}
+    if(quieto>=14&&!MOVIL){quieto=0;   /* en el móvil no se carga por adelantado el castillo (memoria) */
+      const f=Object.keys(MAPAS).find(n=>!MAP_MEM[n]&&!MAPAS[n].aparte);if(f)mapaCrea(f)}},300)}
 // qué nivel toca según dónde está el jugador
 function mapaQuiere(edad){
   const asc=typeof ASCB!=='undefined'&&!!ASCB;if(asc||edad>45000)ENT_SOLO=false;
@@ -64,7 +65,7 @@ async function precargaInicio(){
   try{if(sessionStorage.getItem('lgc:preok'))return}catch(e){}
   let c=null;try{c=await caches.open(PRE_CACHE)}catch(e){return}   // sin sitio donde guardar, no se hace esperar
   const lista=PRE_LIST.filter(u=>!u.startsWith('stage/cementerio/'));
-  const grandes=CEM_PARTS.map(u=>[u,'lgc-'+CEM_V]);
+  const grandes=cemOn?CEM_PARTS.map(u=>[u,'lgc-'+CEM_V]):[];   /* el cementerio grande solo si está puesto (M) */
   const falta=[];
   let no=[];try{no=JSON.parse(localStorage.getItem('lgc:pre404'))||[]}catch(e){}   // archivos que no existen: no se piden más
   for(const u of lista)if(!no.includes(u)&&!await c.match(u))falta.push([u,PRE_CACHE]);

@@ -523,8 +523,12 @@ function frameGeo(w,h,t){const s=new THREE.Shape();s.moveTo(-w/2,-h/2);s.lineTo(
 // ===================== OPCIONES GRÁFICAS =====================
 const GFXP={muybajo:{res:.5,sh:0,an:1,fx:0,glow:0,fog:0,fps:30},bajo:{res:.75,sh:1,an:2,fx:0,glow:1,fog:1,fps:60},medio:{res:1,sh:1,an:4,fx:1,glow:1,fog:1,fps:60},alto:{res:1,sh:2,an:8,fx:1,glow:1,fog:1,fps:0},muyalto:{res:1.5,sh:3,an:16,fx:1,glow:1,fog:1,fps:0}};
 const GFXN=[['muybajo','Muy bajo'],['bajo','Bajo'],['medio','Medio'],['alto','Alto'],['muyalto','Muy alto'],['custom','Personalizado']];
-let GFX=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem('lgc:gfx')||'null')}catch(e){}return Object.assign({pre:'alto',...GFXP.alto,fpsShow:0,gpu:1,aa:1},v||{})})();delete GFX.rl;
-function gfxSave(){try{localStorage.setItem('lgc:gfx',JSON.stringify(GFX))}catch(e){}}
+/* 8-dic-2026 (lo pidió David): en el móvil, gráficos ligeros por defecto (sin sombras, ni niebla, ni partículas, menos resolución, 30 FPS, sin figuras de cubitos)
+   y guardados aparte ('lgc:gfxm', no va con la cuenta) para que no le lleguen los del PC */
+const MOVIL=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)}catch(e){return false}})(),GFXK=MOVIL?'lgc:gfxm':'lgc:gfx';
+if(MOVIL&&!window.VOX_OFF)try{window.VOX_OFF=localStorage.getItem('lgc:voxm')==='1'?0:1}catch(e){window.VOX_OFF=1}
+let GFX=(()=>{let v=null;try{v=JSON.parse(localStorage.getItem(GFXK)||'null')}catch(e){}return Object.assign(MOVIL?{pre:'muybajo',...GFXP.muybajo,res:.6,glow:1,fpsShow:0,gpu:1,aa:0}:{pre:'alto',...GFXP.alto,fpsShow:0,gpu:1,aa:1},v||{})})();delete GFX.rl;
+function gfxSave(){try{localStorage.setItem(GFXK,JSON.stringify(GFX))}catch(e){}}
 function gfxApply(){if(!R3)return;const r=R3.renderer;
   r.setPixelRatio(Math.max(.4,Math.min(3,Math.min(devicePixelRatio,2)*GFX.res)));try{resize3D()}catch(e){}
   const on=GFX.sh>0;let chg=r.shadowMap.enabled!==on;r.shadowMap.enabled=on;

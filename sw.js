@@ -3,20 +3,20 @@
    - Lo demás (dibujos, música, sonidos, escenario): de la copia guardada ('lgc-todo', la misma de la precarga); si no está, se baja y se guarda.
    - Música con trozos (Range): se sirve el trozo desde la copia guardada.
    - Firebase (online) no se toca. */
-const V = 'v1', APP = 'lgc-app', TODO = 'lgc-todo', EXT = 'lgc-ext';
+const V = 'v2', APP = 'lgc-app', TODO = 'lgc-todo', EXT = 'lgc-ext';
 const CODIGO = /\.(html|js|css|json|webmanifest)$|\/$/;
 const FUERA = /^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com\/firebasejs)\//;
 
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
-async function deRed(req, cache) {
-  const r = await fetch(req);
+async function deRed(req, cache, fresco) {
+  const r = await (fresco ? fetch(req.url, { cache: 'no-cache' }) : fetch(req));   /* código: pregunta siempre si hay versión nueva (si no, responde 304 y no baja nada) */
   if (cache && ((r.ok && r.status === 200) || (cache === EXT && r.type === 'opaque'))) { const c = await caches.open(cache); c.put(req.url, r.clone()).catch(() => {}); }
   return r;
 }
 async function primeroRed(req) {
-  try { return await deRed(req, APP); }
+  try { return await deRed(req, APP, true); }
   catch (e) { const r = await caches.match(req.url, { ignoreSearch: true }); if (r) return r; throw e; }
 }
 const VISTO = new Set();   // dibujos ya comprobados en esta sesión

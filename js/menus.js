@@ -32,7 +32,7 @@ function prefsLoad(){if(!ACC)return;if(!ACC.prefs){const o=prefsGet();if(Object.
   try{const v=JSON.parse(localStorage.getItem('lgc:frame'));if(v&&v.me&&v.foe)FRAMEP=v}catch(e){}
   try{CAMO=Object.assign({fov:32,zoom:1,tilt:.92,view:null},JSON.parse(localStorage.getItem('lgc:camo')||'{}'))}catch(e){}
   try{camFix=localStorage.getItem('lgc:camfix')==='1';if(R3)R3.side=null}catch(e){}
-  try{const v=JSON.parse(localStorage.getItem('lgc:gfx')||'null');if(v){Object.assign(GFX,v);gfxApply()}}catch(e){}
+  if(!MOVIL)try{const v=JSON.parse(localStorage.getItem('lgc:gfx')||'null');if(v){Object.assign(GFX,v);gfxApply()}}catch(e){}
   try{SBON=localStorage.getItem('lgc:sb')==='1';ICOMP=localStorage.getItem('lgc:icomp')==='1'}catch(e){}
   try{const v=JSON.parse(localStorage.getItem('lgc:opt')||'null');if(v)OPT=v}catch(e){}
   try{const v=JSON.parse(localStorage.getItem('lgc:aiopt')||'null');if(v)AIOPT=v}catch(e){}
@@ -377,7 +377,7 @@ function hintText(V,setup){
   if(pend)return'<b>Elige habilidad</b> para este ataque.';
   return`<b>${apOf(S)} punto${apOf(S)===1?'':'s'}</b> · `+'<b>Puntos blancos</b> = mover · <b>Aros rojos</b> = atacar ya'+(S.board.find(q=>q.id===sel)?.t==='H'||S.board.find(q=>q.id===sel)?.t==='Dh'?' · <b>Aros verdes</b> = curar (gasta el turno)':'')+(S.board.find(q=>q.id===sel)?.t==='Ma'?' · <b>Aros morados</b> = teletransporte (2 puntos)':'')+(S.board.find(q=>q.id===sel)?.t==='Ca'?' · <b>Aros turquesa</b> = Llamada: trae a ese aliado junto al Capitán (2 puntos)':'')+'.';
 }
-let curTgt={},curV=null,curSetup=false,sideOpen=(()=>{try{return localStorage.getItem('lgc:side')!=='0'}catch(e){return true}})();
+let curTgt={},curV=null,curSetup=false,sideOpen=(()=>{try{const v=localStorage.getItem('lgc:side');return MOVIL?v==='1':v!=='0'}catch(e){return !MOVIL}})();   /* en el móvil el panel empieza cerrado (tapaba el tablero) */
 // partida en curso guardada en este navegador: si la página se recarga (p. ej. al actualizar el juego) se recupera sola
 let RESUME0=null,resumeReady=false;try{RESUME0=JSON.parse(localStorage.getItem('lgc:resume')||'null')}catch(e){}
 function keepResume(){if(!resumeReady||ADV)return;try{
