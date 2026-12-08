@@ -109,12 +109,12 @@ function lobby(){
     <div class="row" style="justify-content:center"><button id="cards">Cartas</button><button id="recb" title="Partidas grabadas">🎥 Mis partidas</button><button id="rules">${IC.book.replace('<svg','<svg width="18" height="18"')} Reglas</button><button id="gfxbtn" title="Opciones"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg> Opciones</button><button class="fsbtn" title="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> Pantalla completa</button><button class="quitbtn" title="Cerrar juego"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v8M7 6.5a7 7 0 1 0 10 0"/></svg> Cerrar juego</button></div>
   
     <div class="sep">Modo Aventura</div>
-    <button class="mbtn" id="advb"><span>📖 Modo Aventura<small>Historia, álbum de cartas, sobres y duelos</small></span></button>
+    ${typeof MOVIL!=='undefined'&&MOVIL?'<button class="mbtn" id="advb" disabled style="opacity:.5;cursor:not-allowed"><span>🔒 Modo Aventura<small>Próximamente</small></span></button>':'<button class="mbtn" id="advb"><span>📖 Modo Aventura<small>Historia, álbum de cartas, sobres y duelos</small></span></button>'}
   </div></div>${showRules?MP(rulesHTML(),curV||'blue'):''}${showCards?cardsHTML():''}`;
   document.getElementById('cards').onclick=()=>{showCards=true;render()};bindCards();bindAcc();
   bindRules();
   document.getElementById('rules').onclick=()=>{showRules=true;render()};
-  document.getElementById('advb').onclick=()=>{if(window.openStory)window.openStory()};
+  document.getElementById('advb').onclick=()=>{if(typeof MOVIL!=='undefined'&&MOVIL)return;/* PRUEBA (8-dic-2026): en el móvil, Modo Aventura bloqueado («Próximamente») */if(window.openStory)window.openStory()};
   document.getElementById('vai').onclick=()=>gameOpts('ai');
   document.getElementById('torneo').onclick=()=>torOpen();document.getElementById('mydk').onclick=()=>mydOpen();{const rb=document.getElementById('recb');if(rb)rb.onclick=()=>recOpen()}
   document.getElementById('asc').onclick=()=>ascOpen();

@@ -674,7 +674,7 @@ function sbTick(){const on=!!(SBON&&S&&mode&&!STORY&&!RIVAL&&(S.phase==='play'||
     const n=r.querySelector('.nm');const h=escH(sbName(c))+'<small>'+sub+'</small><small>❤ Curación · '+(HL[c]||0)+'</small>';if(n.innerHTML!==h)n.innerHTML=h;
     if(!animating||!r.dataset.v){const v=k?kills(S,c):D[c]||0;r.dataset.v=v;odoSet(r.querySelector('.odo'),v)}
     if(S.clock){const ms=clockLeft(S,c),e=r.querySelector('.ck');e.textContent=fmtT(ms);e.classList.toggle('run',S.phase==='play'&&S.turn===c);e.classList.toggle('low',S.phase==='play'&&S.turn===c&&ms<60000)}}
-  {const rr=SB.querySelector('.rl');if(rr){const b=rr.getBoundingClientRect(),v=(b.bottom-17).toFixed(1)+'px';if(document.body.style.getPropertyValue('--sbc')!==v)document.body.style.setProperty('--sbc',v)}}
+  {const rr=SB.querySelector('.rl');if(rr){let b=rr.getBoundingClientRect();if(!b.height)b={bottom:SB.getBoundingClientRect().bottom+24};   /* pantallas estrechas (vertical): .rl está oculta y los botones se iban por arriba de la pantalla */const v=(b.bottom-17).toFixed(1)+'px';if(document.body.style.getPropertyValue('--sbc')!==v)document.body.style.setProperty('--sbc',v)}}
   if(S.clock&&S.phase==='play'&&S.clock.t0){const ms=clockLeft(S,S.turn);
     if(ms<=0&&!sbBusy&&(mode!=='online'||me===S.turn||ms<-4000)){sbBusy=true;const w=timeWinner(S),lo=S.turn;
       Promise.resolve(save({phase:'over',winner:w,extra:null,why:'⏱ Se acabó el tiempo de '+CN[lo]+'. '+(w?'Gana '+CN[w]+' por '+(S.rule==='kills'?'más cartas destruidas':'más daño causado'):'Empate')+'.'})).finally(()=>setTimeout(()=>sbBusy=false,1500))}}}
@@ -690,7 +690,8 @@ document.addEventListener('fullscreenchange',()=>{try{localStorage.setItem('lgc:
    Si la quitas con el botón ⛶ del juego, deja de ponerse sola hasta que la vuelvas a poner con ese botón o recargues. */
 {let fsOff=false;const fsOn=()=>{const d=document;return!!(d.fullscreenElement||d.webkitFullscreenElement)};
   const fsGo=e=>{try{if(e&&e.target&&e.target.closest&&e.target.closest('.fsbtn')){fsOff=fsOn();return}if(fsOff||fsOn())return;if(e&&e.type==='keydown'&&(e.key==='Escape'||e.key==='F11'))return;
-    const d=document,el=d.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq||d.fullscreenEnabled===false)return;const p=rq.call(el);if(p&&p.catch)p.catch(()=>{})}catch(_){}};
+    const d=document,el=d.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq||d.fullscreenEnabled===false)return;const p=rq.call(el);if(p&&p.then)p.then(()=>{   /* móvil: solo en vertical (lo pidió David, 8-dic-2026); el navegador solo deja bloquearlo a pantalla completa */
+      if(MOVIL&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}).catch(()=>{})}catch(_){}};
   addEventListener('pointerdown',fsGo,true);addEventListener('keydown',fsGo,true)}
 setInterval(()=>{try{if(camFix&&R3&&!R3.follow&&!R3.fly?.on&&curV&&document.getElementById('cfix'))fixCam(curV)}catch(e){}},400);// cámara fija: se reencuadra si cambia la interfaz
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#gear');if(!g)return;const o=document.body.classList.toggle('gopen');g.classList.toggle('on',o)});

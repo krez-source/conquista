@@ -128,6 +128,28 @@ function mydOpen(){const A=mydAll();let cur=A.sel,d=A.list[cur].cards,msg='';con
     ov.querySelectorAll('.sl[data-i]').forEach(b=>{const z=d[+b.dataset.i];if(!z)return;b.onmouseenter=e=>{tipShow(b,z.t,z.sk,'');tipMove(e)};b.onmousemove=tipMove;b.onmouseleave=()=>tip.style.display='none'});
     ov.querySelectorAll('.cc,.sl').forEach(b=>b.addEventListener('dragstart',()=>tip.style.display='none'));
     ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>del(+b.dataset.x));
+    /* PRUEBA (lo pidió David, 8-dic-2026): en el móvil, tocar una carta abre su ficha (dibujo arriba, descripción abajo);
+       para meterla en el mazo se mantiene el dedo un momento sobre ella y se arrastra hasta el mazo (deslizar rápido mueve la lista) */
+    if(typeof MOVIL!=='undefined'&&MOVIL){
+      const ficha=(t,f,w,iDel)=>{const th=T[t];let big='';try{big=bigImg(t,f)}catch(e){}if(!big)big=MYDT[t+'|'+f]||'';
+        const z=document.createElement('div');z.className='mydz';z.style.setProperty('--fc',GLOWC[f]||'#d8b45a');
+        z.innerHTML=`<div class="zb"><img src="${big}" alt=""><div class="zt"><h4>${N(t,f)}</h4><div class="st">${fn(f)} · ${t==='F'?'Orbe':t==='B'?'Runa (legendaria, solo 1)':mydRole(t)==='cura'?'Legendaria que cura (solo 1 por mazo)':mydRole(t)==='bend'?'Legendaria que bendice (solo 1 por mazo)':ISLEG(t)?'Legendaria':'Normal'}${t==='F'?' · ♥ '+th.hp:t==='B'?'':' · ⚔ '+th.r+' · ♥ '+th.hp}</div>${DESC2(t,f)}<div class="mv"><b>Movimiento:</b> ${MOVE(t)}</div>${w?`<div class="wn">${w}</div>`:''}</div>
+          <div class="zg">${iDel!=null?'<button class="btn-red" data-zq>Quitar del mazo</button>':w?'':'<button class="btn-gold" data-za>Añadir al mazo</button>'}<button data-zc>Cerrar</button></div></div>`;
+        ov.appendChild(z);try{sfx.select()}catch(e){}
+        z.onclick=e=>{if(e.target===z||e.target.closest('[data-zc]'))z.remove()};
+        const qa=z.querySelector('[data-za]');if(qa)qa.onclick=()=>{z.remove();add({t,sk:f})};
+        const qq=z.querySelector('[data-zq]');if(qq)qq.onclick=()=>{z.remove();del(iDel)}};
+      ov.querySelectorAll('.sl[data-i]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-x]'))return;const z=d[+b.dataset.i];if(z)ficha(z.t,z.sk,'',+b.dataset.i)});
+      ov.querySelectorAll('.cc').forEach(b=>{b.draggable=false;const t=b.dataset.t,f=b.dataset.f;let tm=null,x0=0,y0=0,gh=null,on=false,lock=0;
+        b.onclick=()=>{if(Date.now()<lock)return;ficha(t,f,b.dataset.w,null)};
+        const fin=()=>{clearTimeout(tm);tm=null;if(gh){gh.remove();gh=null}dk.classList.remove('ov');on=false};
+        b.addEventListener('touchstart',e=>{const p=e.touches[0];x0=p.clientX;y0=p.clientY;clearTimeout(tm);
+          tm=setTimeout(()=>{tm=null;on=true;lock=Date.now()+600;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+            gh=document.createElement('img');gh.className='mydgh';gh.src=MYDT[t+'|'+f]||'';document.body.appendChild(gh);gh.style.left=(x0-34)+'px';gh.style.top=(y0-50)+'px'},260)},{passive:true});
+        b.addEventListener('touchmove',e=>{const p=e.touches[0];if(!on){if(tm&&Math.hypot(p.clientX-x0,p.clientY-y0)>9){clearTimeout(tm);tm=null}return}
+          e.preventDefault();gh.style.left=(p.clientX-34)+'px';gh.style.top=(p.clientY-50)+'px';const r=dk.getBoundingClientRect();dk.classList.toggle('ov',p.clientY>=r.top&&p.clientY<=r.bottom&&p.clientX>=r.left&&p.clientX<=r.right)},{passive:false});
+        b.addEventListener('touchend',e=>{if(!on){fin();return}const p=e.changedTouches[0],r=dk.getBoundingClientRect(),dentro=p.clientY>=r.top&&p.clientY<=r.bottom&&p.clientX>=r.left&&p.clientX<=r.right;e.preventDefault();lock=Date.now()+600;fin();if(dentro)add({t,sk:f})});
+        b.addEventListener('touchcancel',fin);b.addEventListener('contextmenu',e=>e.preventDefault())})}
     const zone=(el,fn2)=>{el.ondragover=e=>{e.preventDefault();el.classList.add('ov')};el.ondragleave=()=>el.classList.remove('ov');el.ondrop=e=>{e.preventDefault();el.classList.remove('ov');fn2(e.dataTransfer.getData('text/plain')||'')}};
     zone(dk,s=>{if(s.startsWith('add:')){const[t,sk]=s.slice(4).split('|');add({t,sk})}});
     zone(cat,s=>{if(s.startsWith('del:'))del(+s.slice(4))});

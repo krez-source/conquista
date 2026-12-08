@@ -357,9 +357,9 @@ function ascMap(){const a=ascLoad();if(!a)return ascOpen();if(a.win)return ascWi
     <rect x="24" y="${WY}" width="952" height="${H-WY-10}" rx="4" fill="none" stroke="#b8902e" stroke-opacity=".45" stroke-width="2"/>
     ${emb}`;
   const bt=ascBenTxt(a);
-  ov.innerHTML=`<div class="asctop"><h2>🏰 Ascenso al Castillo</h2><span class="p"><span>${ascEsc(a.deck||ascFacN(a.fac))} · ${ascRondaTxt(a)}piso ${ascPiso(a)} de ${ASC_PISOS+1}</span>${bt?`<span>Beneficios: ${bt}</span>`:''}<span>⏱️ ${ascHMS(ascTTot(ascTGet(a)))} en total</span></span>
+  ov.innerHTML=`<div class="asctop"><h2>🏰 Ascenso al Castillo</h2><span class="p pi"><span>${ascEsc(a.deck||ascFacN(a.fac))} · ${ascRondaTxt(a)}piso ${ascPiso(a)} de ${ASC_PISOS+1}</span>${bt?`<span>Beneficios: ${bt}</span>`:''}<span>⏱️ ${ascHMS(ascTTot(ascTGet(a)))} en total</span></span>
     <div class="u">${a.units.map(u=>ascUnitHTML(a,u)).join('')}</div>
-    <span class="p" title="Monedas de ascensión">🔷 ${ascMeta().mon}</span><button id="amX">Salir (se guarda)</button><button id="amA" style="background:#5a1a12">Abandonar</button></div>
+    <span class="p pm" title="Monedas de ascensión">🔷 ${ascMeta().mon}</span><button id="amX">Salir (se guarda)</button><button id="amA" style="background:#5a1a12">Abandonar</button></div>
     <div class="ascleg"><b>Salas</b>${ASC_LEYENDA.map(k=>`<span><i style="font-style:normal;width:22px;text-align:center">${ASC_SALA[k].i}</i>${ASC_SALA[k].n}</span>`).join('')}</div>
     <div class="ascmap" style="width:min(1000px,96vw)"><svg viewBox="0 0 1000 ${H+110}" width="100%">${torre}${lines}${dots}</svg></div>`;
   ov.querySelectorAll('.ascnode.av').forEach(g=>g.onclick=()=>{ascSfx();ascRoom(g.dataset.k)});

@@ -12,14 +12,48 @@ const MAPAS={
     cargar(g){MAP_OLD.forEach(o=>o.visible=true);g.add(MAP_BASE);loadStage(g,MAP_OLD)},
     listo:()=>!!((CEM||!cemOn)&&STAGE_ROOT)},
   // Ascenso al castillo y batalla especial. 'sala' = interior que marcan las 6 cajas CameraBlocking_invisible
-  Map_Castillo:{titulo:'Castillo',cargar(g){loadArena(g,'stage/arena/castillo_v4.txt');mapaCielo(g)},listo(){return!!(MAP_MEM.Map_Castillo&&MAP_MEM.Map_Castillo.g.userData.listo)},
+  Map_Castillo:{titulo:'Castillo',cargar(g){if(MOVIL){/* PRUEBA (8-dic-2026): en el móvil, sin el castillo de Unreal: solo suelo de ladrillo (va fluido) */const f=movLadrillo(),k=1/(MAPAS.Map_Castillo.escala||1);f.scale.setScalar(k);f.position.y*=k;g.add(f);g.userData.listo=1;return}loadArena(g,'stage/arena/castillo_v4.txt');mapaCielo(g)},listo(){return!!(MAP_MEM.Map_Castillo&&MAP_MEM.Map_Castillo.g.userData.listo)},
     escala:1/5.433,/* el nivel de Unreal es 5,433 veces más grande que el tamaño bueno para el tablero */sala:[-13.18,-0.11,-17.47,13.18,23.56,17.33]}
 };
 // la cámara no sale de la sala del nivel puesto: [x0,y0,z0,x1,y1,z1]
 const CAMR=.4;
-function mapaCamara(){const M=MAPAS[MAP_ACT];if(!M||!M.sala)return;const c=R3.cam.position,B=M.sala;
+function mapaCamara(){const M=MAPAS[MAP_ACT];if(!M||!M.sala||MOVIL)return;const c=R3.cam.position,B=M.sala;
   const x=Math.max(B[0]+CAMR,Math.min(B[3]-CAMR,c.x)),y=Math.max(B[1]+CAMR,Math.min(B[4]-CAMR,c.y)),z=Math.max(B[2]+CAMR,Math.min(B[5]-CAMR,c.z));
   if(x!==c.x||y!==c.y||z!==c.z){c.set(x,y,z);if(!(R3.fly&&R3.fly.on))R3.cam.lookAt(R3.ctr.target)}}
+/* PRUEBA (lo pidió David, 8-dic-2026): en el móvil, en vez del fondo negro, un suelo de tierra dibujado con código (sin archivos que bajar).
+   Un solo plano con MeshBasicMaterial (no usa luces ni sombras: no pesa). La textura se repite sin que se note la unión. */
+function movSuelo(){const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');
+  let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const wrap=(f)=>{for(const dx of[-N,0,N])for(const dy of[-N,0,N])f(dx,dy)};
+  x.fillStyle='#3a2c20';x.fillRect(0,0,N,N);
+  for(let i=0;i<70;i++){const px=R()*N,py=R()*N,r=30+R()*90,l=R()<.5,col=l?'rgba(92,70,48,':'rgba(22,16,11,';   /* manchas claras y oscuras */
+    wrap((dx,dy)=>{const g=x.createRadialGradient(px+dx,py+dy,0,px+dx,py+dy,r);g.addColorStop(0,col+(.25+R()*.2)+')');g.addColorStop(1,col+'0)');x.fillStyle=g;x.fillRect(px+dx-r,py+dy-r,r*2,r*2)})}
+  const im=x.getImageData(0,0,N,N),d=im.data;for(let i=0;i<d.length;i+=4){const n=(R()-.5)*34;d[i]+=n;d[i+1]+=n*.9;d[i+2]+=n*.75}x.putImageData(im,0,0);   /* grano de la tierra */
+  for(let i=0;i<26;i++){let px=R()*N,py=R()*N,a=R()*6.28;const pts=[[px,py]];for(let k=0;k<8;k++){a+=(R()-.5)*1.3;px+=Math.cos(a)*(8+R()*14);py+=Math.sin(a)*(8+R()*14);pts.push([px,py])}   /* grietas */
+    wrap((dx,dy)=>{x.strokeStyle='rgba(12,8,5,.55)';x.lineWidth=1+R()*1.6;x.beginPath();pts.forEach(([u,v],k)=>k?x.lineTo(u+dx,v+dy):x.moveTo(u+dx,v+dy));x.stroke()})}
+  for(let i=0;i<170;i++){const px=R()*N,py=R()*N,r=1.5+R()*R()*7,t=58+R()*40;   /* piedrecitas */
+    wrap((dx,dy)=>{x.fillStyle='rgba(10,7,4,.5)';x.beginPath();x.ellipse(px+dx+1,py+dy+1.5,r,r*.75,0,0,6.28);x.fill();
+      const g=x.createRadialGradient(px+dx-r*.3,py+dy-r*.3,0,px+dx,py+dy,r);g.addColorStop(0,`rgb(${t+30},${t+22},${t+12})`);g.addColorStop(1,`rgb(${t-25},${t-32},${t-40})`);x.fillStyle=g;x.beginPath();x.ellipse(px+dx,py+dy,r,r*.75,R()*3,0,6.28);x.fill()})}
+  for(let i=0;i<40;i++){const px=R()*N,py=R()*N;   /* matojos de hierba seca */
+    wrap((dx,dy)=>{for(let k=0;k<7;k++){const a=-1.57+(R()-.5)*1.6,l=5+R()*9;x.strokeStyle=`rgba(${70+R()*40|0},${62+R()*30|0},${30+R()*15|0},.7)`;x.lineWidth=1;x.beginPath();x.moveTo(px+dx,py+dy);x.lineTo(px+dx+Math.cos(a)*l,py+dy+Math.sin(a)*l);x.stroke()}})}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);t.anisotropy=4;if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshBasicMaterial({map:t,color:0x8a7f78,fog:true}));
+  m.rotation.x=-Math.PI/2;m.position.y=-.56;m.name='SueloMovil';m.renderOrder=-1;return m}
+/* PRUEBA (lo pidió David, 8-dic-2026): en el móvil, tablero 8×8 (Ascenso, Rápido, Boss): suelo de ladrillo de castillo hecho con canvas en vez del escenario */
+function movLadrillo(){const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');
+  let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  x.fillStyle='#1c1814';x.fillRect(0,0,N,N);   /* argamasa */
+  const F=8,h=N/F,w=h*2,gap=5;
+  for(let f=0;f<F;f++){const off=f%2?w/2:0;for(let k=-1;k<=N/w;k++){const bx=k*w+off,by=f*h,t=62+R()*34,wr=R()*14-7;
+    const g=x.createLinearGradient(bx,by,bx+w,by+h);g.addColorStop(0,`rgb(${t+8+wr},${t+2},${t-6-wr})`);g.addColorStop(1,`rgb(${t-14+wr},${t-18},${t-24-wr})`);
+    x.fillStyle=g;const r=6,X=bx+gap/2,Y=by+gap/2,Wd=w-gap,Hd=h-gap;x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+Wd,Y,X+Wd,Y+Hd,r);x.arcTo(X+Wd,Y+Hd,X,Y+Hd,r);x.arcTo(X,Y+Hd,X,Y,r);x.arcTo(X,Y,X+Wd,Y,r);x.fill();
+    x.fillStyle='rgba(255,240,210,.07)';x.fillRect(X+2,Y+2,Wd-4,3);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X+2,Y+Hd-4,Wd-4,3);   /* canto de luz y sombra */
+    if(R()<.35){x.strokeStyle='rgba(10,8,6,.6)';x.lineWidth=1.2;x.beginPath();let px=X+R()*Wd,py=Y+2;x.moveTo(px,py);for(let i=0;i<4;i++){px+=(R()-.5)*18;py+=Hd/4;x.lineTo(px,Math.min(py,Y+Hd-2))}x.stroke()}   /* grieta */
+    if(R()<.18){const mx=X+R()*Wd,my=Y+Hd*(.6+R()*.4),mr=8+R()*16,mg=x.createRadialGradient(mx,my,0,mx,my,mr);mg.addColorStop(0,'rgba(60,82,40,.55)');mg.addColorStop(1,'rgba(60,82,40,0)');x.fillStyle=mg;x.fillRect(mx-mr,my-mr,mr*2,mr*2)}}}   /* musgo */
+  const im=x.getImageData(0,0,N,N),d=im.data;for(let i=0;i<d.length;i+=4){const n=(R()-.5)*26;d[i]+=n;d[i+1]+=n;d[i+2]+=n*.9}x.putImageData(im,0,0);   /* grano de la piedra */
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(36,36);t.anisotropy=4;if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshBasicMaterial({map:t,color:0x9a948e,fog:true}));
+  m.rotation.x=-Math.PI/2;m.position.y=-.56;m.name='SueloMovil';m.renderOrder=-1;return m}
 // se llama desde init3D: todo lo que no es tablero ni luces pasa a ser parte del nivel del cementerio
 function mapaInit(scene,OLD,tablero){
   const cofres=new Set(Object.values(R3.chests||{}).map(c=>c.g));
@@ -28,7 +62,8 @@ function mapaInit(scene,OLD,tablero){
   /* 8-dic-2026 (lo pidió David): en el móvil, fondo negro y solo tablero, cementerio y cartas (sin suelo, árboles, tumbas, farolas, vallas de fuera, luna ni partículas) para que vaya fluido */
   if(MOVIL){scene.background=new THREE.Color(0);const B=new THREE.Box3(),c=new THREE.Vector3(),z=new THREE.Vector3();
     for(const o of MAP_BASE.children.slice()){if(o.userData.oldFloor)continue;B.setFromObject(o);if(!B.isEmpty()){B.getCenter(c);B.getSize(z)}
-      if(o.userData.deco||o.isPoints||o.isSprite||o.name==='SueloGigante'||B.isEmpty()||Math.abs(c.x)>9||Math.abs(c.z)>9||z.x>20||z.z>20)MAP_BASE.remove(o)}}
+      if(o.userData.deco||o.isPoints||o.isSprite||o.name==='SueloGigante'||B.isEmpty()||Math.abs(c.x)>9||Math.abs(c.z)>9||z.x>20||z.z>20)MAP_BASE.remove(o)}
+    try{MAP_BASE.add(RAPM?movLadrillo():movSuelo())}catch(e){console.warn('suelo móvil',e)}}
   mapaPon(ENT_SOLO?'Map_Castillo':'Map_Cementerio');
   const t0=Date.now();let otro=0,quieto=0;
   setInterval(()=>{const q=mapaQuiere(Date.now()-t0);otro=q!==MAP_ACT?otro+1:0;if(otro>=2){otro=0;mapaPon(q)}

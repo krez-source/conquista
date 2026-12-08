@@ -827,7 +827,7 @@ function init3D(){
       const k=e<IN?sm(e/IN):e<IN+HOLD?1:1-sm((e-IN-HOLD)/OUT);
       cam.position.lerpVectors(F.p0,F.p1,k);ctr.target.lerpVectors(F.t0v,F.t1,k);cam.lookAt(ctr.target);
       if(e>=IN+HOLD+OUT){cam.position.copy(F.p0);ctr.target.copy(F.t0v);R3.follow=null;ctr.enabled=true;ctr.update()}
-    }else ctr.update();
+    }else{if(camFix&&ctr.maxDistance<80)ctr.maxDistance=80;/* cámara fija: que nada (p. ej. el mapa del Ascenso, 25) la acerque a la fuerza */ctr.update()}
     mapaCamara();
     R3.flick.forEach((l,i)=>l.intensity=l.userData.base*(.82+.12*Math.sin(t/110+i*5)+.08*Math.sin(t/37+i)));
     R3.motes.rotation.y=t/40000;R3.motes.position.y=Math.sin(t/3000)*.2;R3.mist.rotation.y=-t/90000;if(R3.portal)R3.portal.rotation.z=t/1400;

@@ -45,7 +45,9 @@ function battleDeaths(L){if(!L||!L.battle)return;const b=L.battle;
   if(b.dHp1<=0&&b.dt!=='B')shatter(b.dt,b.dc,L.to[0],L.to[1]);if(b.aHp1<=0)shatter(b.at,b.ac,L.from[0],L.from[1]);
   if(b.second&&b.second.dead&&b.second.r!=null)shatter(b.second.t,b.second.c,b.second.r,b.second.x)}
 /* v811: 2 columnas de 9 cartas dentro de la tira (GRAVE_* en cartas.js); a partir de la 19.ª se apilan encima un poco desplazadas */
-function gravePos(col,i){const s=col==='red'?-1:1,cl=Math.floor(i/GRAVE_ROWS)%2,rw=i%GRAVE_ROWS,ly=Math.floor(i/(2*GRAVE_ROWS));
+function gravePos(col,i){if(typeof VERT==='function'&&VERT()){   /* PRUEBA (lo pidió David): móvil en vertical = cementerio en pequeño, arriba (rojo) y abajo (azul) del tablero */
+    const s=col==='red'?-1:1,n=18,k=i%n,f=Math.floor(i/n);return new THREE.Vector3(((n-1)/-2+k)*.58,.03,s*(LR/2*CZ+CZ/2+.75+f*.72))}
+  const s=col==='red'?-1:1,cl=Math.floor(i/GRAVE_ROWS)%2,rw=i%GRAVE_ROWS,ly=Math.floor(i/(2*GRAVE_ROWS));
   return new THREE.Vector3(s*(GRAVE_X+(cl-.5)*GRAVE_DX),.03+ly*.03,-(GRAVE_ROWS-1)*GRAVE_DZ/2+rw*GRAVE_DZ+ly*.12)}
 function layDown(o){o.rotation.set(-Math.PI/2,0,0)}
 const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
@@ -834,14 +836,16 @@ function camKeep(V){if(MOVIL&&S&&S.phase==='setup')return;   /* móvil al coloca
     if(k.d-k.c>Tt-B-2*m){cam.position.sub(ctr.target).multiplyScalar(1.03).add(ctr.target);cam.lookAt(ctr.target);continue}
     const ey=k.c<B+m?B+m-k.c:k.d>Tt-m?Tt-m-k.d:0;if(Math.abs(ey)<.002)break;
     const sh=fwd.clone().multiplyScalar(-ey*cam.position.distanceTo(ctr.target)*.55);cam.position.add(sh);ctr.target.add(sh);cam.lookAt(ctr.target)}}
-function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;
-  if(CAMO.view&&!(MOVIL&&S&&S.phase==='setup')){   /* móvil: al colocar no se usa la vista guardada, se acerca a tu mitad */const v=CAMO.view;if(cam.fov!==v.fov){cam.fov=v.fov;cam.updateProjectionMatrix()}cam.position.set(v.p[0]*s,v.p[1],v.p[2]*s);ctr.target.set(v.t[0]*s,v.t[1],v.t[2]*s);cam.lookAt(ctr.target);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}return}
-  if(cam.fov!==CAMO.fov){cam.fov=CAMO.fov;cam.updateProjectionMatrix()}
+/* PRUEBA (lo pidió David, 8-dic-2026): móvil en vertical = tablero visto desde arriba, plano, como un rectángulo */
+function VERT(){return typeof MOVIL!=='undefined'&&MOVIL&&innerHeight>innerWidth}
+function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;const VT=VERT();
+  if(CAMO.view&&!VT&&!(MOVIL&&S&&S.phase==='setup')){   /* móvil: al colocar no se usa la vista guardada, se acerca a tu mitad */const v=CAMO.view;if(cam.fov!==v.fov){cam.fov=v.fov;cam.updateProjectionMatrix()}cam.position.set(v.p[0]*s,v.p[1],v.p[2]*s);ctr.target.set(v.t[0]*s,v.t[1],v.t[2]*s);cam.lookAt(ctr.target);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}return}
+  {const fv=VT?30:CAMO.fov;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}}
   const fF=RAPM&&FIELD,ca=fF?fF.c0:0,cb=fF?fF.c1:COLS-1;let ra=fF?fF.r0:0,rb=fF?fF.r1:ROWS-1;
   /* móvil, al colocar: solo la mitad del tablero de tu lado, más cerca (todo el tablero se veía diminuto encima de la bandeja de cartas) */
   if(MOVIL&&S&&S.phase==='setup'){const h=Math.ceil((rb-ra+1)/2);if(W(rb,ca).z*s>W(ra,ca).z*s)ra=rb-h+1;else rb=ra+h-1}
   const pts=[[ra-.5,ca-.5],[rb+.5,ca-.5],[ra-.5,cb+.5],[rb+.5,cb+.5]].map(([r,c])=>{const w=W(r,c);return new THREE.Vector3(w.x,0,w.z)});
-  const mid=pts.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(.25),A=CAMO.tilt,dir=new THREE.Vector3(0,Math.sin(A),Math.cos(A)*s);
+  const mid=pts.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(.25),A=VT?1.56:CAMO.tilt,dir=new THREE.Vector3(0,Math.sin(A),Math.cos(A)*s);
   // zona libre de la pantalla (sin la barra de arriba, el panel derecho ni la barra de abajo), en coordenadas -1..1
   const vw=innerWidth,vh=innerHeight,{x0,x1,y0,y1}=uiBox();
   const L=x0/vw*2-1,Rr=x1/vw*2-1,Lf=-1+28/vw*2,Rf=1-28/vw*2,Tt=1-y0/vh*2,B=1-y1/vh*2,cy=(Tt+B)/2,hw=(Rr-L)/2,hh=(Tt-B)/2;
@@ -849,7 +853,7 @@ function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;
   const right=new THREE.Vector3(s,0,0),fwd=new THREE.Vector3(0,0,-s);
   let d=8,off=new THREE.Vector3();
   for(;d<140;d+=.25){cam.position.copy(mid).addScaledVector(dir,d);cam.lookAt(mid);const k=box();if((k.b-k.a)/2<=hw*.92&&(k.d-k.c)/2<=hh*(document.body.classList.contains('cornui')?.985:.82))break}
-  d*=CAMO.zoom;
+  if(!VT)d*=CAMO.zoom;
   // centrado en la pantalla; solo se aparta si el panel lateral taparía el tablero
   const cxOf=k=>Math.min(0,Rr-(k.b-k.a)/2);
   // desplaza el encuadre para que el tablero quede en el centro de la zona libre
@@ -1154,7 +1158,7 @@ function sync3D(V,setup,tgt,selId){
     if(JEFON()&&S.jefWarn&&S.jefWarn.cells&&S.phase==='play')for(const[r,x]of S.jefWarn.cells)add(TILE,jefWarnMat(),r,x,.02);   // modo Boss: casillas del Golpe demoledor avisado
     // cementerio
     const dead=S.dead||[],hide=(animating&&S.last?(S.last.nl||0):0)+(R3.graveHide||0),cnt={red:0,blue:0};
-    dead.slice(0,dead.length-hide).forEach(d=>{const o=makePiece(d.t,d.c,true,facingOf(V),false,undefined,!ADV&&d.sk||d.c);o.userData.aura.visible=false;o.userData.grave=d;o.position.copy(gravePos(d.c,cnt[d.c]++));dyn.add(o)});   /* v814: grave = carta del cementerio (su ficha al pasar el ratón o hacer clic) */
+    dead.slice(0,dead.length-hide).forEach(d=>{const o=makePiece(d.t,d.c,true,facingOf(V),false,undefined,!ADV&&d.sk||d.c);o.userData.aura.visible=false;o.userData.grave=d;o.position.copy(gravePos(d.c,cnt[d.c]++));if(VERT())o.scale.setScalar(.6);dyn.add(o)});   /* v814: grave = carta del cementerio (su ficha al pasar el ratón o hacer clic) */
     for(const p of S.board){
       if(p.t==='Bo'&&p.id!=='bo0')continue;
       if(animating&&!BBRUN&&S.last&&p.r===S.last.to[0]&&p.x===S.last.to[1]&&p.t!=='Bo')continue;
@@ -1203,7 +1207,7 @@ function jumpTo(t,dir){
 
 // escenario de Unreal: se encaja usando sus propios grids como referencia y luego se ocultan
 function loadStage(scene,OLD){
-  if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();
+  if(!THREE.GLTFLoader)return;if(MOVIL&&RAPM){try{loadCementerio(scene)}catch(e){}return}   /* PRUEBA (8-dic-2026): en el móvil, el 8×8 sin escenario de Unreal (suelo de ladrillo, movLadrillo) */const L=new THREE.GLTFLoader();
   // el modelo viene en un .json (geometría en base64); aquí se monta el GLB en memoria
   const onLoad=g=>{if(scene.userData.dead)return;
     const st=g.scene,find=n=>{let r=null;st.traverse(o=>{if(!r&&o.name&&o.name.indexOf(n)===0)r=o});return r};

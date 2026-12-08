@@ -354,10 +354,10 @@ function galZoom(fg){if(GZ)return;{const i0=fg.querySelector('img');if(i0&&i0.da
     <div class="ist"><span class="a">⚔ ${t==='B'?'Mortal':T[t].r}</span><span class="h">♥ ${t==='B'?'—':T[t].hp}</span></div>
     <div class="il">Habilidades</div><div class="it">${DESC2(t,col)}</div><div class="il">Movimiento</div><div class="it">${MOVE(t)}.</div></div></div>`;
   document.body.appendChild(ov);const z=ov.querySelector('.gzim'),pn=ov.querySelector('.gzp');
-  const H=Math.min(innerHeight*.82,(innerWidth-40)*1.5*.55),W=H*CARDPX[0]/CARDPX[1],side=innerWidth>900||innerWidth>innerHeight,   /* móvil en horizontal: carta y ficha una al lado de otra (antes, con menos de 900 de ancho, la ficha no salía) */x1=side?innerWidth/2-W-14:(innerWidth-W)/2,y1=(innerHeight-H)/2;
+  const side=innerWidth>900||innerWidth>innerHeight,H=side?Math.min(innerHeight*.82,(innerWidth-40)*1.5*.55):Math.min(innerHeight*.8,(innerWidth-30)*CARDPX[1]/CARDPX[0]),W=H*CARDPX[0]/CARDPX[1],   /* vertical (lo pidió David): solo la carta grande, sin ficha (la descripción ya se lee en el compendio) */   /* móvil en horizontal: carta y ficha una al lado de otra (antes, con menos de 900 de ancho, la ficha no salía) */x1=side?innerWidth/2-W-14:(innerWidth-W)/2,y1=(innerHeight-H)/2;
   const place=(x,y,w,h)=>{z.style.left=x+'px';z.style.top=y+'px';z.style.width=w+'px';z.style.height=h+'px'};
   place(r0.left,r0.top,r0.width,r0.height);fg.style.visibility='hidden';
-  if(side){pn.style.left=(innerWidth/2+14)+'px';pn.style.top='50%';pn.style.transform='translateY(-50%)'}else{pn.style.left='50%';pn.style.bottom='2vh';pn.style.transform='translateX(-50%)';pn.style.maxHeight='40vh';pn.style.width='min(360px,92vw)'}
+  if(side){pn.style.left=(innerWidth/2+14)+'px';pn.style.top='50%';pn.style.transform='translateY(-50%)'}else{pn.style.display='none'}
   z.getBoundingClientRect();setTimeout(()=>{ov.classList.add('on');place(x1,y1,W,H)},20);
   const close=()=>{if(!GZ)return;GZ=null;const r=im.getBoundingClientRect();ov.classList.remove('on');place(r.left,r.top,r.width,r.height);setTimeout(()=>{fg.style.visibility='';ov.remove()},420)};
   ov.onclick=e=>{if(e.target!==z&&!pn.contains(e.target))close()};GZ={close}}
