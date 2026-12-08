@@ -332,6 +332,15 @@ document.addEventListener('click',e=>{if(volOpen&&!(e.target.closest&&e.target.c
 
 /* ---------- panel de información ---------- */
 let insp=null;
+/* PRUEBA (lo pidió David, 8-dic-2026): en el móvil las cartas se ven pequeñas y no se leen los números de los estados: la ficha de información los enseña (icono, nombre, cargas y turnos que le quedan). Mismas claves que los iconos del tablero (sync3D). */
+const STINF={bossb:['👑','Premio del Boss'],mtb:['🩸','Martirio'],bleed:['🩸','Sangrado'],burn:['🔥','Quemadura'],air:['🪽','En el aire'],guard:['🛡','Muro de Escamas'],seal:['🔒','Sellada'],mark:['🎯','Marca'],stun:['💫','Aturdido'],ctl:['🧠','Controlada'],vn:['🧪','Veneno'],tx:['☣','Tóxico'],br:['♨','Brasas'],qlv:['❤','Vidas'],fr:['💢','Frenesí'],im:['✨','Inmortalidad'],ev:['💨','Evasión'],ec:['🌑','Evasión Carmesí'],sc:['⚡','Sobrecarga'],en:['🌿','Enraizado'],vk:['🔗','Vínculo'],ctr:['🔢','Contador'],eq:['🚀','Boost'],dfm:['🛡','Protegido por el Defensor'],curse:['☠','Maldición'],bless:['✚','Bendición']};
+function stInfoHTML(p,V){if(!p||!(typeof MOVIL!=='undefined'&&MOVIL)||!(p.c===V||p.rv))return'';let L=[];
+  try{const ctr=typeof legCtr==='function'?(legCtr(p)||[0])[0]:0;
+    for(const[k,n]of[['bossb',p.bb?(p.bbA||1):0],['mtb',p.mt?2:0],['bleed',p.bl],['burn',p.qm],['air',p.air?1:0],['guard',p.gd?1:0],['seal',typeof SEALED==='function'&&SEALED(p)?1:0],['mark',p.mk],['stun',p.zz],['ctl',p.ctl?1:0],['vn',p.vn],['tx',p.tx?1:0],['br',p.br?1:0],['qlv',p.t==='Qt'?(p.lv??2)+1:0],['fr',p.fr?1:0],['im',p.im?1:0],['ev',p.ev?1:0],['ec',p.ec?1:0],['sc',p.sc?1:0],['en',p.en?1:0],['vk',p.vk?1:0],['ctr',ctr],['eq',p.eq?1:0],['dfm',p.df?1:0],[p.st==='curse'?'curse':'bless',p.st?(p.stn||1):0]]){
+      if(!n)continue;const d=STINF[k];if(!d)continue;let tt=0;try{tt=k==='curse'||k==='bless'?stT(p,p.st):stT(p,k)}catch(e){}
+      const num=['bleed','burn','vn','qlv','ctr','curse','bless','bossb','mtb'].includes(k)||n>1?` <b>${k==='bossb'||k==='mtb'?'+':''}${n}</b>`:'';
+      L.push(`<span>${d[0]} ${d[1]}${num}${tt?`<small>${tt} t.</small>`:''}</span>`)}}catch(e){}
+  return L.length?`<div class="stl">${L.join('')}</div>`:''}
 function infoHTML(V,setup){
   let t=null,col=V,p=null,hidden=null;
   if(setup&&pick)t=pick;
@@ -343,7 +352,7 @@ function infoHTML(V,setup){
   if(t){
     const hp=p?HP(p):T[t].hp,fk=ADV?col:(p&&p.sk)||FV(col);   // facción de la carta (Kage, runa y orbe comparten tipo con otras facciones)
     return `<div class="info"><div class="big">${pieceHTML(t,fk)}<div><h3>${N(t,fk)}</h3><span class="lbl">${CN[col]}${TANK(t)?' · Tanque':''}</span></div></div>
-      <div class="ct-s"><span><i class="a">⚔</i>Ataque <b>${t==='B'?'Mortal':ATKP(t,p)}</b></span><span><i class="h">♥</i>Vida <b>${t==='B'?'—':hp+' / '+T[t].hp}</b></span></div>
+      <div class="ct-s"><span><i class="a">⚔</i>Ataque <b>${t==='B'?'Mortal':ATKP(t,p)}</b></span><span><i class="h">♥</i>Vida <b>${t==='B'?'—':hp+' / '+T[t].hp}</b></span></div>${stInfoHTML(p,V)}
       <div>${DESC2(t,fk)}</div>
       <div><div class="lbl">Movimiento</div>${MOVE(t)}</div>
       ${p&&p.c===V&&p.rv?'<p><b>El rival ya conoce esta carta.</b></p>':''}

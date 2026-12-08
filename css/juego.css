@@ -509,7 +509,7 @@ html.movil .mydk .tip{display:none!important}
 html.movil .mydk .cc{-webkit-touch-callout:none;-webkit-user-select:none;touch-action:pan-y}
 /* PRUEBA (lo pidió David, 8-dic-2026): móvil en vertical: ficha de información pequeña en el hueco de abajo a la derecha, justo debajo del tablero (--tabB lo pone fixCam), sin taparlo */
 @media (orientation:portrait){
-html.movil .side{transform:none!important;left:44vw!important;right:6px!important;width:auto!important;top:min(calc(var(--tabB,70vh) + 6px),calc(100% - 170px))!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;max-height:none!important;border-radius:12px;overflow-y:auto}
+html.movil .side{transform:none!important;left:44vw!important;right:6px!important;width:auto!important;top:calc(var(--tabB,70vh) + 6px)!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;max-height:none!important;border-radius:12px;overflow-y:auto}
 html.movil .side .shd{position:absolute;top:0;right:0;padding:4px}html.movil .side .shd button{padding:2px 8px;font-size:10px}
 html.movil .side .info{padding:7px 8px;gap:4px;font-size:11px;line-height:1.35}
 html.movil .side .info .big{gap:8px;padding-right:58px}html.movil .side .info .big .pci{width:40px;height:60px}html.movil .side .info .big .pc .num{font-size:8px}
@@ -517,4 +517,17 @@ html.movil .side .info h3{font-size:13px}html.movil .side .info .lbl{font-size:8
 html.movil .side .ct-s{gap:5px;margin-bottom:2px}html.movil .side .ct-s span{font-size:10.5px;padding:1px 6px}
 html.movil .side .ab{padding:3px 6px;margin:3px 0}html.movil .side .ab .ak{font-size:8px}html.movil .side .ab>b{font-size:11px}html.movil .side .ab .ad{font-size:10.5px;line-height:1.3}
 html.movil .side .info p,html.movil .side .info .il,html.movil .side .info div{font-size:inherit}
+}
+/* PRUEBA (8-dic-2026): estados en la ficha de información del móvil */
+.info .stl{display:flex;flex-wrap:wrap;gap:4px}.info .stl span{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;background:#ffffff12;border:1px solid #ffffff1c;font-size:12px;white-space:nowrap}.info .stl b{color:#ffd27a}.info .stl small{margin-left:3px;opacity:.65;font-size:.85em}
+html.movil .side .info .stl span{font-size:10.5px;padding:1px 6px}
+/* PRUEBA (lo pidió David, 8-dic-2026): móvil en vertical AL COLOCAR: la ficha va a lo ancho entre el tablero y la fila de cartas, con la carta más grande y letra más clara. #ui está encogido (--suz), así que la ficha se agranda con 1/--suz para verse a tamaño real */
+@media (orientation:portrait){
+html.movil body.msetup .side{transform:scale(calc(1 / var(--suz,1)))!important;transform-origin:0 0!important;left:calc(6px / var(--suz,1))!important;right:auto!important;top:calc((var(--tabB,60vh) + 14px) / var(--suz,1))!important;bottom:auto!important;width:calc(100vw - 12px)!important;height:calc(100dvh - var(--tabB,60vh) - 104px)!important;max-height:none!important;background:#0c0a10f2}
+html.movil body.msetup .side .info{padding:8px 10px;font-size:12.5px;line-height:1.4}
+html.movil body.msetup .side .info .big{gap:10px;padding-right:62px}html.movil body.msetup .side .info .big .pci{width:52px;height:78px}
+html.movil body.msetup .side .info h3{font-size:16px}html.movil body.msetup .side .info .lbl{font-size:9.5px}
+html.movil body.msetup .side .ct-s span{font-size:12px;padding:2px 7px}
+html.movil body.msetup .side .ab{padding:4px 8px;margin:4px 0}html.movil body.msetup .side .ab .ak{font-size:9.5px}html.movil body.msetup .side .ab>b{font-size:13px}html.movil body.msetup .side .ab .ad{font-size:12.5px;line-height:1.38;color:#efe8da}
+html.movil body.msetup .side .shd button{padding:4px 10px;font-size:11px}
 }

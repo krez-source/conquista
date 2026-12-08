@@ -810,8 +810,8 @@ function camoSave(){try{localStorage.setItem(CAMK,JSON.stringify(CAMO))}catch(e)
 function uiBox(){const vw=innerWidth,vh=innerHeight,top=document.querySelector('.top,.topbar'),bot=document.querySelector('.bottom'),hn=document.querySelector('.hint'),
     side=document.querySelector('.side'),sr0=side&&side.offsetParent?side.getBoundingClientRect():null,sr=!MOVIL&&sr0&&sr0.width<vw*.5?sr0:null/* móvil: el panel va encima del tablero, pequeño, y no lo mueve *//* pantalla estrecha: el panel va abajo a lo ancho, no quita columna */,x1=sr?sr.left-14:vw-14,hb=hn&&hn.offsetParent?hn.getBoundingClientRect().bottom+8:0;
   if(!document.body.classList.contains('cornui'))return{x0:14,x1,y0:Math.max((top?top.getBoundingClientRect().bottom:60)+30,hb),y1:(bot&&bot.offsetParent?bot.getBoundingClientRect().top:vh-80)-8};
-  const hs=document.body.classList.contains('hassb'),y0=(hs?5:(top?top.getBoundingClientRect().bottom:60)+6)+CAM_CM;   /* v809: deshecho lo de v808 (la vista queda como en v806) */
-  return{x0:14,x1,y0,y1:vh-5-CAM_CM}}   /* v805: casi al ras de arriba y abajo; v812: ~1 cm más de margen */
+  const hs=document.body.classList.contains('hassb'),y0=VERT()?Math.max(40,...['.turn','.icons','.hint','#sb'].map(q=>{const e=document.querySelector(q);return e&&e.offsetParent?e.getBoundingClientRect().bottom:0}))+6/* PRUEBA (8-dic-2026): móvil en vertical, el tablero empieza debajo del turno, el aviso y el marcador */:(hs?5:(top?top.getBoundingClientRect().bottom:60)+6)+CAM_CM;   /* v809: deshecho lo de v808 (la vista queda como en v806) */
+  return{x0:14,x1,y0,y1:vh-5-CAM_CM-(VERT()?175:0)}}   /* PRUEBA (8-dic-2026): móvil en vertical, 175 px libres debajo del tablero para la ficha de información */   /* v805: casi al ras de arriba y abajo; v812: ~1 cm más de margen */
 const CAM_CM=MOVIL?0:38;   /* en el móvil sin margen extra: la pantalla es pequeña */
    /* v812 (lo pidió David): la cámara fija deja ~1 cm (38 px) más libre arriba y abajo */
 /* recuadros de las esquinas (en coordenadas -1..1) que el tablero no debe tapar */
@@ -838,7 +838,7 @@ function camKeep(V){if(MOVIL&&S&&S.phase==='setup')return;   /* móvil al coloca
     const sh=fwd.clone().multiplyScalar(-ey*cam.position.distanceTo(ctr.target)*.55);cam.position.add(sh);ctr.target.add(sh);cam.lookAt(ctr.target)}}
 /* PRUEBA (lo pidió David, 8-dic-2026): móvil en vertical = tablero visto desde arriba, plano, como un rectángulo */
 function VERT(){return typeof MOVIL!=='undefined'&&MOVIL&&innerHeight>innerWidth}
-function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;const VT=VERT();
+function fixCam(V){const{cam,ctr}=R3;const s=V==='red'?-1:1;const VT=VERT();try{GSTRIPS.forEach(o=>o.visible=!VT)}catch(e){}
   if(CAMO.view&&!VT&&!(MOVIL&&S&&S.phase==='setup')){   /* móvil: al colocar no se usa la vista guardada, se acerca a tu mitad */const v=CAMO.view;if(cam.fov!==v.fov){cam.fov=v.fov;cam.updateProjectionMatrix()}cam.position.set(v.p[0]*s,v.p[1],v.p[2]*s);ctr.target.set(v.t[0]*s,v.t[1],v.t[2]*s);cam.lookAt(ctr.target);try{camKeep(V)}catch(e){}ctr.maxDistance=80;ctr.enabled=false;try{cemFog()}catch(e){}return}
   {const fv=VT?30:CAMO.fov;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}}
   const fF=RAPM&&FIELD,ca=fF?fF.c0:0,cb=fF?fF.c1:COLS-1;let ra=fF?fF.r0:0,rb=fF?fF.r1:ROWS-1;

@@ -508,6 +508,7 @@ function makeCandles(flick){
 function softDot(){const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');
   const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
 /* v811: medidas de las tiras del cementerio: 2 columnas × 9 filas de cartas (gravePos en combate.js las usa) */
+const GSTRIPS=[];   /* tiras del cementerio de los lados (en el móvil en vertical se esconden: el cementerio va arriba y abajo) */
 const GRAVE_X=7.75,GRAVE_W=2.0,GRAVE_ROWS=9,GRAVE_DZ=1.26,GRAVE_DX=.88,GRAVE_L=(GRAVE_ROWS-1)*GRAVE_DZ+1.7;
 function graveBrick(w,l){const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');
   g.fillStyle='#17141a';g.fillRect(0,0,256,256);const RH=32,BW=64;
@@ -689,8 +690,8 @@ function init3D(){
   const _m2=scene.children.length;
   for(const s2 of[-1,1]){
     /* v811 (lo pidió David): tiras del cementerio más cortas y estrechas (2 columnas de cartas, GRAVE_*) y de ladrillo como el tablero; el borde de color se queda fino */
-    const pad=new THREE.Mesh(new THREE.BoxGeometry(GRAVE_W,.12,GRAVE_L),new THREE.MeshStandardMaterial({map:graveBrick(GRAVE_W,GRAVE_L),roughness:.92,metalness:0}));pad.position.set(s2*GRAVE_X,-.02,0);pad.receiveShadow=true;pad.userData.oldFloor=1;scene.add(pad);
-    const rim=new THREE.Mesh(new THREE.BoxGeometry(GRAVE_W+.12,.08,GRAVE_L+.12),new THREE.MeshStandardMaterial({color:s2<0?0x5a0a0e:0x0a1a5a,emissive:s2<0?0x6a0a0a:0x0a2a8a,emissiveIntensity:.6}));rim.position.set(s2*GRAVE_X,-.07,0);rim.userData.oldFloor=1;scene.add(rim);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(GRAVE_W,.12,GRAVE_L),new THREE.MeshStandardMaterial({map:graveBrick(GRAVE_W,GRAVE_L),roughness:.92,metalness:0}));pad.position.set(s2*GRAVE_X,-.02,0);pad.receiveShadow=true;pad.userData.oldFloor=1;scene.add(pad);GSTRIPS.push(pad);
+    const rim=new THREE.Mesh(new THREE.BoxGeometry(GRAVE_W+.12,.08,GRAVE_L+.12),new THREE.MeshStandardMaterial({color:s2<0?0x5a0a0e:0x0a1a5a,emissive:s2<0?0x6a0a0a:0x0a2a8a,emissiveIntensity:.6}));rim.position.set(s2*GRAVE_X,-.07,0);rim.userData.oldFloor=1;scene.add(rim);GSTRIPS.push(rim);
   }
   const _m3=scene.children.length;
   // geometrías compartidas de las piezas
@@ -829,6 +830,7 @@ function init3D(){
       if(e>=IN+HOLD+OUT){cam.position.copy(F.p0);ctr.target.copy(F.t0v);R3.follow=null;ctr.enabled=true;ctr.update()}
     }else{if(camFix&&ctr.maxDistance<80)ctr.maxDistance=80;/* cámara fija: que nada (p. ej. el mapa del Ascenso, 25) la acerque a la fuerza */ctr.update()}
     mapaCamara();
+    if(GSTRIPS.length&&MOVIL){const vt=innerHeight>innerWidth;for(const o of GSTRIPS)o.visible=!vt}   /* móvil en vertical: sin las tiras del cementerio de los lados */
     R3.flick.forEach((l,i)=>l.intensity=l.userData.base*(.82+.12*Math.sin(t/110+i*5)+.08*Math.sin(t/37+i)));
     R3.motes.rotation.y=t/40000;R3.motes.position.y=Math.sin(t/3000)*.2;R3.mist.rotation.y=-t/90000;if(R3.portal)R3.portal.rotation.z=t/1400;
     if(AURA){for(const k in AURA)AURA[k].uniforms.time.value=t/1000;if(AURA.boss){const C=[[1,.1,.04],[1,.95,.1],[.78,.45,1]],x=(t/2600)%3,i=x|0,f=x-i,e=f*f*(3-2*f),a=C[i],b=C[(i+1)%3];AURA.boss.uniforms.col.value.set(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e);if(typeof ADVBORD!=='undefined'&&ADVBORD&&ADVBORD.boss)ADVBORD.boss.color.setRGB(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e)}}CARD_T.value=t/1000;alignMana();if(GRIDMAT)GRIDMAT.uniforms.time.value=t/1000;if(EYEMAT)EYEMAT.opacity=.82+.18*Math.sin(t/420);
