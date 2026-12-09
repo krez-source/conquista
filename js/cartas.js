@@ -775,10 +775,10 @@ function init3D(){
   /* 9-dic-2026 (lo pidió David): LUPA en el móvil. Mantener el dedo quieto ~0,35 s sobre el tablero enseña encima del dedo un círculo con esa zona ampliada (sin mover la cámara); se mueve con el dedo y al soltar desaparece sin seleccionar nada. */
   if(MOVIL){const lp=LUPA;let tm=0,x0=0,y0=0,ctrOn=true;
     const show=(x,y)=>{if(!lp.el){lp.el=document.createElement('canvas');lp.el.id='lupa';document.body.appendChild(lp.el)}
-      const L=lp.L,d=Math.min(2,devicePixelRatio||1);if(lp.el.width!==Math.round(L*d)){lp.el.width=lp.el.height=Math.round(L*d)}
-      lp.x=x;lp.y=y;let lx=x-L/2,ly=y-L-34;if(ly<4)ly=Math.min(innerHeight-L-4,y+34);lx=Math.max(4,Math.min(innerWidth-L-4,lx));
+      const L=lp.L=Math.max(200,Math.min(380,innerWidth-12)),d=Math.min(2,devicePixelRatio||1);if(lp.el.width!==Math.round(L*d)){lp.el.width=lp.el.height=Math.round(L*d);lp.el.style.width=lp.el.style.height=L+'px'}
+      const sn=lupaSnap(x,y);lp.x=sn.x;lp.y=sn.y;lp.z=sn.z;let lx=x-L/2,ly=y-L-34;if(ly<4)ly=Math.min(innerHeight-L-4,y+34);lx=Math.max(4,Math.min(innerWidth-L-4,lx));
       lp.el.style.left=lx+'px';lp.el.style.top=ly+'px';lp.el.style.display='block'};
-    const stop=()=>{clearTimeout(tm);tm=0;if(lp.on){lp.on=false;if(lp.el)lp.el.style.display='none';ctr.enabled=ctrOn;down=null}};
+    const stop=()=>{clearTimeout(tm);tm=0;lp.bx=null;if(lp.on){lp.on=false;if(lp.el)lp.el.style.display='none';ctr.enabled=ctrOn;down=null}};
     el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;clearTimeout(tm);x0=e.clientX;y0=e.clientY;
       tm=setTimeout(()=>{tm=0;lp.on=true;ctrOn=ctr.enabled;ctr.enabled=false;show(x0,y0);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},350)});
     el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')return;if(lp.on){show(e.clientX,e.clientY);e.preventDefault();return}
@@ -856,10 +856,22 @@ function init3D(){
 }
 // el dado de maná queda a la misma altura que la barra de Terminar turno
 /* LUPA del móvil: zona del dedo dibujada otra vez con la cámara ampliada (lupaRender) */
-const LUPA={on:false,el:null,x:0,y:0,L:220,Z:2.2};
+const LUPA={on:false,el:null,x:0,y:0,L:250,Z:6.5,z:0,bx:null};
+/* 9-dic-2026 (lo pidió David): la lupa se centra en la carta que hay bajo el dedo y la amplía hasta que su alto ≈ el del círculo
+   (se ve casi entera, menos las esquinas). Fuera de las cartas sigue al dedo con el último aumento. Las cajas de las cartas en pantalla
+   se calculan al abrir la lupa (LUPA.bx=null lo pide otra vez). */
+function lupaBoxes(){const out=[];try{const cam=R3.cam,cv=R3.renderer.domElement,rc=cv.getBoundingClientRect(),b=new THREE.Box3(),v=new THREE.Vector3();
+  for(const o of R3.dyn.children){const f=o.userData&&o.userData.flip;if(!f||!o.visible)continue;f.updateWorldMatrix(true,true);b.setFromObject(f);if(b.isEmpty())continue;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<8;i++){v.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(cam);
+      const sx=rc.left+(v.x+1)/2*rc.width,sy=rc.top+(1-v.y)/2*rc.height;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}
+    out.push({x0,y0,x1,y1})}}catch(e){}return out}
+function lupaSnap(x,y){const lp=LUPA;if(!lp.bx)lp.bx=lupaBoxes();let best=null;
+  for(const q of lp.bx)if(x>=q.x0&&x<=q.x1&&y>=q.y0&&y<=q.y1){const d=Math.hypot(x-(q.x0+q.x1)/2,y-(q.y0+q.y1)/2);if(!best||d<best.d)best={d,q}}
+  if(!best)return{x,y,z:lp.z||lp.Z};const q=best.q,h=Math.max(q.y1-q.y0,(q.x1-q.x0)*1.3);
+  return{x:(q.x0+q.x1)/2,y:(q.y0+q.y1)/2,z:Math.max(3,Math.min(14,lp.L*.8/h))}}   /* 9-dic-2026 (lo pidió David): una carta casi llena la lupa; L se ajusta al ancho de la pantalla en show() (máx. 380) */
 /* 9-dic-2026 (lo pidió David: se veía borrosa): la lupa ya no amplía la imagen del tablero, sino que dibuja la escena otra vez con la cámara ampliada (setViewOffset) en un trozo del lienzo, lo copia y después se dibuja el tablero normal encima: nítida. */
 function lupaRender(R,sc,cam){const lp=LUPA;if(!lp.el)return;const cv=R.domElement,pr=R.getPixelRatio(),sz=R.getSize(new THREE.Vector2());
-  try{const rc=cv.getBoundingClientRect(),k=cv.width/rc.width,W=lp.el.width,Z=lp.Z,cw=cv.width,ch=cv.height,S=Math.min(W,cw,ch);
+  try{const rc=cv.getBoundingClientRect(),k=cv.width/rc.width,W=lp.el.width,Z=lp.z||lp.Z,cw=cv.width,ch=cv.height,S=Math.min(W,cw,ch);
     cam.setViewOffset(cw*Z,ch*Z,(lp.x-rc.left)*k*Z-S/2,(lp.y-rc.top)*k*Z-S/2,S,S);
     R.setScissorTest(true);R.setViewport(0,(ch-S)/pr,S/pr,S/pr);R.setScissor(0,(ch-S)/pr,S/pr,S/pr);R.render(sc,cam);
     const g=lp.el.getContext('2d');g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(W/2,W/2,W/2,0,Math.PI*2);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,W);g.drawImage(cv,0,0,S,S,0,0,W,W);g.restore()}

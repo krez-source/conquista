@@ -93,7 +93,9 @@ function bindPreset(V){const m=document.getElementById('pmod');if(!m)return;
     const cells={};for(const k in draft)cells[pFlip(k,V)]=draft[k];accPatch({presets:[...(ACC.presets||[]),{name:n.slice(0,24),cells,at:Date.now()}].slice(-20)});presetUI=null;toast('Preset guardado.')}}
 function lobby(){
   if(R3){while(R3.dyn.children.length)R3.dyn.remove(R3.dyn.children[0]);R3.follow=null;R3.ctr.enabled=true;R3.ctr.maxDistance=40;if(R3.cam.fov!==42){R3.cam.fov=42;R3.cam.updateProjectionMatrix()}R3.ctr.autoRotate=false;if(R3.side!=='menu'){R3.side='menu';R3.cam.position.set(17,13,18);R3.ctr.target.set(0,0,0)}}
-  app.innerHTML=`<div class="screen pe"><div class="menu-card glass">
+  /* 9-dic-2026 (lo pidió David): si el menú ya estaba (p. ej. al llegar la cuenta guardada se vuelve a dibujar), sin la animación de entrada y en el mismo sitio */
+  const lbOld=app.querySelector('.screen.pe>.menu-card>h1.title'),lbSc=lbOld?lbOld.closest('.screen').scrollTop:0;
+  app.innerHTML=`<div class="screen pe"><div class="menu-card glass${lbOld?' norise':''}">
     <h1 class="title">Conquista de Castillos</h1>
     <div class="tag">Estrategia y táctica</div>
     ${accHTML()}
@@ -124,6 +126,7 @@ function lobby(){
   document.getElementById('onl').textContent=db===undefined?'Conectando…':ready?'Comparte el código con tu rival para que se una.':'El modo online no está disponible en esta vista. Usa la partida local o contra la IA.';
   document.getElementById('mk').disabled=!ready;document.getElementById('jn').disabled=!ready;
   document.getElementById('jn').onclick=()=>{const c=document.getElementById('cin').value.trim().toUpperCase();if(c)join(c)};
+  if(lbSc){const sc=app.querySelector('.screen.pe');if(sc)sc.scrollTop=lbSc}
 }
 // opciones antes de empezar: modo rápido/normal, reloj de 10 minutos y cómo se gana si se acaba el tiempo
 function gameOpts(kind){const ov=document.createElement('div');ov.className='screen pe';ov.style.cssText='position:fixed;inset:0;z-index:50;background:#000c';
@@ -394,6 +397,8 @@ function keepResume(){if(!resumeReady||ADV)return;try{
   else if((mode==='ai'||mode==='local')&&S&&S.phase!=='over'&&!STORY){const k=mode+(S.n||0)+S.phase;if(keepResume.k!==k){keepResume.k=k;localStorage.setItem('lgc:resume',JSON.stringify({mode,S,AISIDE}))}}
   else localStorage.removeItem('lgc:resume')}catch(e){}}
 function tryResume(){const r=RESUME0;RESUME0=null;resumeReady=true;if(!r||mode)return;
+  /* 9-dic-2026: si se ha recargado para EMPEZAR otra partida (cambio de tablero), no se recupera la vieja */
+  if(window.PENDGO&&r.mode!=='online')return;
   try{if(r.mode==='online'&&r.code&&db){join(r.code);toast('Partida recuperada tras actualizar el juego.');return}
     if((r.mode==='ai'||r.mode==='local')&&r.S&&!!r.S.fast===FAST&&!!r.S.rap===RAPM){mode=r.mode;S=r.S;AISIDE=r.AISIDE||'blue';draft={};render();toast('Partida recuperada tras actualizar el juego.');
       if(mode==='ai'&&S.phase==='play'&&S.turn===AIC())setTimeout(aiMove,1200)}}catch(e){console.error(e)}}

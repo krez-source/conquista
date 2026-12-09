@@ -702,7 +702,7 @@ document.addEventListener('fullscreenchange',()=>{try{localStorage.setItem('lgc:
 setInterval(()=>{try{if(camFix&&R3&&!R3.follow&&!R3.fly?.on&&curV&&document.getElementById('cfix'))fixCam(curV)}catch(e){}},400);// cámara fija: se reencuadra si cambia la interfaz
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('#gear');if(!g)return;const o=document.body.classList.toggle('gopen');g.classList.toggle('on',o)});
 render();
-try{const pk=sessionStorage.getItem('lgc:pend');if(pk){sessionStorage.removeItem('lgc:pend');setTimeout(()=>startKind(pk),300)}}catch(e){}
+try{const pk=sessionStorage.getItem('lgc:pend');if(pk){sessionStorage.removeItem('lgc:pend');window.PENDGO=1;/* 9-dic-2026: esperar a que estén cargados todos los archivos (en el móvil, a los 300 ms aún faltaban y no salía la elección de facción) */const go=()=>setTimeout(()=>startKind(pk),300);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go,{once:true});else go()}}catch(e){}
 (async()=>{
   try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
   try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;UID=u?await u.id():null}catch(e){UID=null}

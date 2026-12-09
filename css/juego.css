@@ -538,4 +538,5 @@ html.movil body.msetup .side .shd button{padding:4px 10px;font-size:11px}
 @media (orientation:portrait){html.movil body.cornui .hint{max-height:100px!important;overflow-y:auto!important}}
 
 /* 9-dic-2026 (lo pidió David): lupa del móvil (mantener el dedo sobre el tablero) */
-#lupa{position:fixed;z-index:9600;width:220px;height:220px;border-radius:50%;border:3px solid #d8b45a;box-shadow:0 6px 24px #000c,inset 0 0 18px #0008;pointer-events:none;display:none;background:#000}
+#lupa{position:fixed;z-index:9600;width:250px;height:250px;border-radius:50%;border:3px solid #d8b45a;box-shadow:0 6px 24px #000c,inset 0 0 18px #0008;pointer-events:none;display:none;background:#000}
+.menu-card.norise{animation:none!important}
