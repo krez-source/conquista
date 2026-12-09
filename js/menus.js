@@ -130,7 +130,7 @@ function gameOpts(kind){const ov=document.createElement('div');ov.className='scr
   // empieza con lo último que elegiste (se guarda en tu cuenta); cada apartado se abre al pulsarlo
   let lb='fast';try{lb=localStorage.getItem('lgc:board')||'fast'}catch(e){}
   let f=lb!=='normal',bm=lb==='boss'&&kind!=='onl',rp=lb==='rapid'&&kind!=='onl',tm=!!(OPT&&OPT.timer),ru=OPT&&OPT.rule||'kills',ad=AIOPT.diff||'normal',as=AIOPT.style||'neutra',open=null;
-  const DIF=[['estupida','Estúpida','despistada y torpe'],['normal','Normal','equilibrada'],['dificil','Difícil','piensa sus jugadas'],['imposible','Imposible','te estudia y se adapta'],['random','Aleatoria','sorpresa']];
+  const DIF=[['muyfacil','Muy fácil','para aprender'],['estupida','Fácil','despistada y torpe'],['normal','Normal','equilibrada'],['dificil','Difícil','piensa sus jugadas'],['imposible','Imposible','te estudia y se adapta'],['random','Aleatoria','sorpresa']];
   const STY=[['defensiva','Defensiva','protege su orbe'],['neutra','Neutra','ni fu ni fa'],['tactica','Táctica','remata y combina'],['ataque','Ataque','va a por ti'],['ultra','Ultra atacante','todo o nada'],['random','Aleatorio','cambia cada partida']];
   const nm=(L,k)=>(L.find(z=>z[0]===k)||[,k])[1];
   const sec=(key,lbl,val,inner)=>open===key?`<div class="glab">${lbl}</div>${inner}`:`<button class="gsum" data-op="${key}"><span>${lbl}</span><b>${val}</b><i>▾</i></button>`;

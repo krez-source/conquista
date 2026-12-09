@@ -111,7 +111,8 @@ function vsPool(n,blend,scene,dpr,order){
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('aCol',new THREE.BufferAttribute(col,4));geo.setAttribute('aSize',new THREE.BufferAttribute(size,1));
   const m=new THREE.ShaderMaterial({uniforms:{map:{value:softDot()},dpr:{value:dpr}},vertexShader:VS_PT_V,fragmentShader:VS_PT_F,transparent:true,depthTest:false,depthWrite:false,blending:blend});
   const pts=new THREE.Points(geo,m);pts.frustumCulled=false;pts.renderOrder=order;scene.add(pts);
-  const P=[];return{pts,P,add(o){if(P.length<n)P.push(o)},
+  /* 9-dic-2026 (lo pidió David): en el móvil, sin partículas en la escena de combate (va más fluido) */
+  const P=[];return{pts,P,add(o){if(!MOVIL&&P.length<n)P.push(o)},
     step(dt){let k=0;for(let i=P.length-1;i>=0;i--){const q=P[i];q.l-=dt/q.L;if(q.l<=0){P.splice(i,1);continue}q.vy+=(q.g||0)*dt;q.vx*=1-(q.drag||0)*dt;q.vy*=1-(q.drag||0)*dt;
         q.x+=q.vx*dt+(q.wob?Math.sin(q.l*12+i)*q.wob*dt:0);q.y+=q.vy*dt}
       for(const q of P){pos[k*3]=q.x;pos[k*3+1]=q.y;pos[k*3+2]=0;const c=q.col(q.l);col.set(c,k*4);size[k]=q.size(q.l);k++}
@@ -735,7 +736,7 @@ function bbWTex(k){if(BBWT[k])return BBWT[k];const P=22,SZ={sword:[90,420,.2],ka
   const cg=document.createElement('canvas');cg.width=cv.width;cg.height=cv.height;const x=cg.getContext('2d');x.filter='blur(7px)';x.drawImage(cv,0,0);x.drawImage(cv,0,0);x.filter='none';x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,cg.width,cg.height);
   const T0=new THREE.CanvasTexture(cv),T1=new THREE.CanvasTexture(cg);if('colorSpace' in T0&&THREE.SRGBColorSpace)T0.colorSpace=THREE.SRGBColorSpace;
   return BBWT[k]={tex:T0,glow:T1,asp:cv.width/cv.height,gf:(P+h*(1-gf))/cv.height,gfr:gf}}
-function bbSparks(P,col,sz){if(!R3)return;const cam=R3.cam,rt=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);
+function bbSparks(P,col,sz){if(!R3||MOVIL)return;const cam=R3.cam,rt=new THREE.Vector3(1,0,0).applyQuaternion(cam.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(cam.quaternion);
   for(let i=0;i<20;i++){const sp=bbSpr('ball',i%3?col:0xffffff,1),v=rt.clone().multiplyScalar((Math.random()-.5)*6).add(up.clone().multiplyScalar(1+Math.random()*3.4)),life=320+Math.random()*320,s0=(.09+Math.random()*.15)*(sz||1);
     sp.position.copy(P);sp.scale.setScalar(s0);let t0=null,lt=null;
     FX.push(t=>{if(t0===null){t0=t;lt=t}const dt=Math.min(.05,(t-lt)/1000);lt=t;const q=(t-t0)/life;v.addScaledVector(up,-10*dt);sp.position.addScaledVector(v,dt);sp.material.opacity=Math.max(0,1-q);sp.scale.setScalar(s0*(1-q*.5));

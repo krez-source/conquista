@@ -851,15 +851,19 @@ function init3D(){
     if(FX.length)for(let i=FX.length-1;i>=0;i--)if(!FX[i](t))FX.splice(i,1);
     if(R3.cine)R3.cine(t);
     if(R3.selObj)R3.selObj.position.y=.15+Math.sin(t/250)*.05;
-    cardFace();if(!FPSNO&&!(typeof showCards!=='undefined'&&showCards&&document.getElementById('gal'))/* con el compendio abierto (tapa toda la pantalla) el tablero no se dibuja */&&(!VSC.length||(R3.vsSkip=(R3.vsSkip||0)+1)%4===0)){renderer.render(scene,cam);if(LUPA.on)lupaDraw(renderer.domElement)}};   // durante un combate el tablero de detrás casi no se ve: se redibuja 1 de cada 4
+    cardFace();if(!FPSNO&&!(typeof showCards!=='undefined'&&showCards&&document.getElementById('gal'))/* con el compendio abierto (tapa toda la pantalla) el tablero no se dibuja */&&(!VSC.length||!MOVIL&&(R3.vsSkip=(R3.vsSkip||0)+1)%4===0)){if(LUPA.on)lupaRender(renderer,scene,cam);renderer.render(scene,cam)}};   // durante un combate el tablero de detrás casi no se ve: se redibuja 1 de cada 4
   requestAnimationFrame(tick);
 }
 // el dado de maná queda a la misma altura que la barra de Terminar turno
-/* LUPA del móvil: se dibuja justo después de cada fotograma del tablero (copia ampliada de la zona del dedo) */
+/* LUPA del móvil: zona del dedo dibujada otra vez con la cámara ampliada (lupaRender) */
 const LUPA={on:false,el:null,x:0,y:0,L:220,Z:2.2};
-function lupaDraw(src){const lp=LUPA;if(!lp.el)return;try{const g=lp.el.getContext('2d'),rc=src.getBoundingClientRect(),k=src.width/rc.width,W=lp.el.width,sw=lp.L/lp.Z*k;
-  g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(W/2,W/2,W/2,0,Math.PI*2);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,W);
-  g.drawImage(src,(lp.x-rc.left)*k-sw/2,(lp.y-rc.top)*k-sw/2,sw,sw,0,0,W,W);g.restore()}catch(e){}}
+/* 9-dic-2026 (lo pidió David: se veía borrosa): la lupa ya no amplía la imagen del tablero, sino que dibuja la escena otra vez con la cámara ampliada (setViewOffset) en un trozo del lienzo, lo copia y después se dibuja el tablero normal encima: nítida. */
+function lupaRender(R,sc,cam){const lp=LUPA;if(!lp.el)return;const cv=R.domElement,pr=R.getPixelRatio(),sz=R.getSize(new THREE.Vector2());
+  try{const rc=cv.getBoundingClientRect(),k=cv.width/rc.width,W=lp.el.width,Z=lp.Z,cw=cv.width,ch=cv.height,S=Math.min(W,cw,ch);
+    cam.setViewOffset(cw*Z,ch*Z,(lp.x-rc.left)*k*Z-S/2,(lp.y-rc.top)*k*Z-S/2,S,S);
+    R.setScissorTest(true);R.setViewport(0,(ch-S)/pr,S/pr,S/pr);R.setScissor(0,(ch-S)/pr,S/pr,S/pr);R.render(sc,cam);
+    const g=lp.el.getContext('2d');g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(W/2,W/2,W/2,0,Math.PI*2);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,W);g.drawImage(cv,0,0,S,S,0,0,W,W);g.restore()}
+  catch(e){}finally{cam.clearViewOffset();R.setScissorTest(false);R.setViewport(0,0,sz.x,sz.y)}}
 function alignMana(){const m=document.getElementById('mana'),b=document.querySelector('.bottom');if(!m||!b)return;if(m.parentNode!==b)b.appendChild(m)}
 function resize3D(){
   if(!R3)return;const slot=R3.renderer.domElement.parentElement;if(!slot)return;

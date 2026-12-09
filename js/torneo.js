@@ -65,13 +65,13 @@ function torShow(){const t=torLoad();if(!t)return torSetup();const ov=torOv();
   const go=ov.querySelector('#torGo');if(go){go.disabled=!!TORSIM;go.onclick=()=>torPlay()}
   /* los demás combates de la ronda solo se juegan cuando ya has jugado el tuyo (o si estás eliminado) */
   if(pend&&!my&&!TORSIM&&!mode)TORSIM=setTimeout(torSimStep,900)}
-const TOR_DIF=[['estupida','Fácil'],['normal','Normal'],['dificil','Difícil'],['imposible','Imposible']];
+const TOR_DIF=[['muyfacil','Muy fácil'],['estupida','Fácil'],['normal','Normal'],['dificil','Difícil'],['imposible','Imposible']];
 const torDifN=k=>(TOR_DIF.find(z=>z[0]===k)||[,k])[1];
 function torSetup(){const ov=torOv();const L=FACOK();let me=L.includes((AIOPT&&AIOPT.torFac)||'')?AIOPT.torFac:L[0],dif=(TOR_DIF.find(z=>z[0]===(AIOPT&&AIOPT.diff))||['normal'])[0];
   const draw=()=>{ov.innerHTML=`<div class="menu-card glass torc"><div class="tag">Torneo vs IA</div><h2>🏆 Elige tu facción</h2>
     <div class="tnote" style="margin-top:0">Tú y 7 facciones elegidas al azar por la IA. Eliminatoria: quien gana pasa de ronda y quien pierde queda fuera. Si ganas el torneo te llevas <b>${TOR_PREMIO.toLocaleString('es-ES')} 🪙</b> de oro.</div>
     <div class="tfacs">${L.map(k=>`<button class="tfac${k===me?' on':''}" data-tf="${k}" style="--fc:${(typeof GLOWC!=='undefined'&&GLOWC[k])||'#d8b45a'}"><img src="${torImg(k)}" alt=""><span>${torN(k)}</span></button>`).join('')}</div>
-    <div class="glab">Dificultad de la IA en tus combates</div><div class="bsel2" style="grid-template-columns:repeat(4,1fr)">${TOR_DIF.map(([k,n])=>`<button data-tdf="${k}" class="${dif===k?'on':''}">${n}</button>`).join('')}</div>
+    <div class="glab">Dificultad de la IA en tus combates</div><div class="bsel2" style="grid-template-columns:repeat(${TOR_DIF.length},1fr)">${TOR_DIF.map(([k,n])=>`<button data-tdf="${k}" class="${dif===k?'on':''}">${n}</button>`).join('')}</div>
     <div class="gbtn"><button id="torX">Cancelar</button><button class="btn-gold" id="torY">¡Empezar torneo!</button></div></div>`;
     ov.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{me=b.dataset.tf;draw()});
     ov.querySelectorAll('[data-tdf]').forEach(b=>b.onclick=()=>{dif=b.dataset.tdf;draw()});

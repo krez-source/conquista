@@ -270,7 +270,7 @@ function aiSetup0(copy){
   if(S&&S.ai&&(S.ai.diff==='dificil'||S.ai.diff==='imposible')&&!aiSetup._in){aiSetup._in=1;let best=null;
     for(let k=0;k<12;k++){const f=aiSetup(copy),o=f.find(q=>q.t==='F');if(!o)continue;const guard=f.filter(q=>q!==o&&Math.abs(q.r-o.r)<=1&&Math.abs(q.x-o.x)<=1).length;
       const sc=(o.r===LR?10:0)+guard*2+(o.x>0&&o.x<11?1:0);if(!best||sc>best.sc)best={f,sc}}aiSetup._in=0;if(best)return best.f}
-  if(S&&S.ai&&S.ai.diff==='estupida'&&Math.random()<.7){const deck=shuffle(randDeck()),cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(inZone('blue',r,c))cells.push([r,c]);shuffle(cells);return fastFix(deck.map((t,i)=>({id:'b'+i,c:'blue',t,r:cells[i][0],x:cells[i][1]})))}
+  if(S&&S.ai&&(S.ai.diff==='estupida'&&Math.random()<.7||S.ai.diff==='muyfacil')){const deck=shuffle(randDeck()),cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(inZone('blue',r,c))cells.push([r,c]);shuffle(cells);return fastFix(deck.map((t,i)=>({id:'b'+i,c:'blue',t,r:cells[i][0],x:cells[i][1]})))}
   // 1 de cada 10 partidas copia tu formación (reflejada en su lado)
   if(copy&&copy.length===DECK&&Math.random()<.1)return copy.map((p,i)=>({id:'b'+i,c:'blue',t:p.t,r:p.r>=ROWS-3?p.r:LR-p.r,x:p.x}));
   const mir=Math.random()<.5,X=c=>mir?11-c:c;
@@ -319,22 +319,26 @@ function aiSetup0(copy){
 const VAL=t=>t==='F'?100:t==='B'?6:T[t].r*1.5+T[t].hp/3;
 // ---------- conocimiento justo: solo lo que el jugador azul puede ver ----------
 // ---------- dificultad, estilo y personalidad de la IA ----------
-const AI_DIFF={estupida:{n:'Estúpida',noise:9,rand:.3,look:0,thr:.25,luck:-1,pass:.25},
-  normal:{n:'Normal',noise:.8,rand:0,look:0,thr:1,luck:0,pass:0},
+/* 9-dic-2026 (lo pidió David: sus primos no ganaban ni en el nivel más fácil): nuevo «Muy fácil», «Estúpida» pasa a llamarse «Fácil»
+   y es más torpe, y la «Normal» piensa algo peor. noIA2 = sin las mejoras de la IA de v707; act = jugadas máximas por turno.
+   En el Ascenso al Castillo siguen los valores de antes (asc). */
+const AI_DIFF={muyfacil:{n:'Muy fácil',noise:12,rand:.65,look:0,thr:.25,luck:-1,pass:.5,noIA2:1},
+  estupida:{n:'Fácil',noise:9,rand:.4,look:0,thr:.25,luck:-1,pass:.25,noIA2:1,asc:{noise:9,rand:.3,look:0,thr:.25,luck:-1,pass:.25}},
+  normal:{n:'Normal',noise:2,rand:.05,look:0,thr:1,luck:0,pass:0,asc:{noise:.8,rand:0,look:0,thr:1,luck:0,pass:0}},
   dificil:{n:'Difícil',noise:.25,rand:0,look:6,lw:.6,thr:1.15,luck:0,pass:0},
   imposible:{n:'Imposible',noise:0,rand:0,look:18,lw:1,thr:1.3,luck:0,pass:0,prof:1,combo:1}};
 const AI_STYLE={defensiva:{n:'Defensiva',agg:.55,def:1.6},neutra:{n:'Neutra',agg:1,def:1},tactica:{n:'Táctica',agg:1.15,def:1.15,tac:1},
   ataque:{n:'Ataque',agg:1.6,def:.75},ultra:{n:'Ultra atacante',agg:2.6,def:.3,allIn:1}};
 const AI_NAMES={defensiva:['Morgrath el Muro','Hilda la Inamovible','Torvald Escudonegro'],neutra:['Aldric el Gris','Selene la Paciente','Bran el Sereno'],
   tactica:['Vexor el Estratega','Isolde la Calculadora','Kael Mil Jugadas'],ataque:['Ragnar Hachasangre','Lyra la Feroz','Grom el Cazador'],ultra:['Kragg el Desatado','Furia Sinnombre','Mordak Rompeorbes']};
-const AI_TITLE={estupida:['(Despistado)','(Atolondrado)','(Torpe)'],normal:[''],dificil:['(Veterano)','(Astuto)'],imposible:['(Gran Maestre)','(el que Te Estudia)']};
+const AI_TITLE={muyfacil:['(Novato)','(Aprendiz)'],estupida:['(Despistado)','(Atolondrado)','(Torpe)'],normal:[''],dificil:['(Veterano)','(Astuto)'],imposible:['(Gran Maestre)','(el que Te Estudia)']};
 const pickW=w=>{let t=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){t-=w[k];if(t<=0)return k}return Object.keys(w)[0]};
 function aiResolve(c){c=c||{};const d=c.diff==='random'?pickW({normal:.45,dificil:.35,estupida:.12,imposible:.08}):(AI_DIFF[c.diff]?c.diff:'normal');
   let st=c.style==='random'?pickW({neutra:.3,ataque:.3,tactica:.25,defensiva:.1,ultra:.05}):(AI_STYLE[c.style]?c.style:'neutra');
   const pr=d==='imposible'?aiPickPreset(AIPROF):null;if(pr)st=AI_PRESETS[pr].st;
   const nm=AI_NAMES[st][Math.random()*AI_NAMES[st].length|0],tt=AI_TITLE[d][Math.random()*AI_TITLE[d].length|0];
   const o={diff:d,style:st,name:nm,title:tt,rd:c.diff==='random',rs:c.style==='random'};if(pr){o.preset=pr;o.rs=false}return o}
-const aiD=()=>AI_DIFF[S&&S.ai&&S.ai.diff]||AI_DIFF.normal,aiSt=()=>AI_STYLE[S&&S.ai&&S.ai.style]||AI_STYLE.neutra;
+const aiD=()=>{const d=AI_DIFF[S&&S.ai&&S.ai.diff]||AI_DIFF.normal;return(typeof ASCB!=='undefined'&&ASCB&&d.asc)||d},aiSt=()=>AI_STYLE[S&&S.ai&&S.ai.style]||AI_STYLE.neutra;
 // dados: la Estúpida tira dos y se queda el peor (las demás tiran normal; luck>0 haría que se quedara el mejor)
 const aiDie=()=>{const l=aiD().luck;return l>0?Math.max(DIE(),DIE()):l<0?Math.min(DIE(),DIE()):DIE()};
 const AI_LINES={
@@ -347,7 +351,7 @@ const AI_LINES={
   win:{estupida:['¿¡He ganado!? ¡No me lo creo!'],normal:['¡Victoria!'],dificil:['Era cuestión de tiempo.'],imposible:['Te lo dije.']},
   lose:{estupida:['Ah… pues vale.'],normal:['Me has ganado. Bien jugado.'],dificil:['Impresionante. La próxima no.'],imposible:['…Imposible.']}};
 let AISAY={n:-1,t:0};
-function aiSay(k){if(!S||!S.ai)return;let L=(AI_LINES[k]||{})[S.ai.diff];if(!L)return;
+function aiSay(k){if(!S||!S.ai)return;let L=(AI_LINES[k]||{})[S.ai.diff==='muyfacil'?'estupida':S.ai.diff];if(!L)return;
   if(k==='start'&&S.ai.preset){const P=AIPROF,pn=AI_PRESETS[S.ai.preset].n;L=!P.g?['Primera partida. Voy a aprender cómo juegas. Hoy: '+pn+'.']:
     P.ag>.6?['Te gusta lanzarte al ataque. Por eso traigo '+pn+'.','Sé que vendrás a por mí. '+pn+' te espera.']:P.ag<.4?['Siempre te encierras. '+pn+' romperá tu muralla.','Juegas con miedo. '+pn+' lo aprovechará.']:['Te conozco de '+P.g+' partida'+(P.g>1?'s':'')+'. Hoy: '+pn+'.']}const now=Date.now();if(k!=='start'&&k!=='win'&&k!=='lose'&&now-AISAY.t<9000)return;AISAY.t=now;
   toast(S.ai.name+(k==='start'&&S.ai.title?' '+S.ai.title:'')+(k==='start'?' · '+AI_DIFF[S.ai.diff].n+' · '+AI_STYLE[S.ai.style].n:'')+': «'+L[Math.random()*L.length|0]+'»')}
@@ -621,6 +625,8 @@ function aiMove(){
   // la Estúpida a veces hace cualquier cosa, o se olvida de seguir jugando
   if(D.rand&&Math.random()<D.rand)best=plans[Math.random()*plans.length|0];
   if(D.pass&&Math.random()<D.pass&&apOf(S)<AP_MAX)return save(passTurn(S));
+  /* 9-dic-2026: los niveles fáciles hacen menos jugadas por turno (D.act) */
+  if(D.act&&apOf(S)<=AP_MAX-D.act)return save(passTurn(S));
   // si nada merece la pena, termina el turno
   if(best.s<(K.agg>1.5?-.6:.2)&&apOf(S)<AP_MAX)return save(passTurn(S));
   if(best.rez)return save(applyRez(S,best.id,best.rez));
@@ -771,7 +777,7 @@ function bossPrize(S0,c){const k=(S0.bossKills||0)+1,amt=k>=3?3:k,mine=S0.board.
       la IA nunca las gastaba; ahora explotar casi no cuesta (IA2EXV) y cuenta lo que hace la explosión alrededor.
    2) Áreas enemigas (ácido, sangre, fuego, espinas, magia carmesí): la IA no las pisa ni se queda dentro si puede evitarlo.
    3) Habilidades que no usaba: área de sangre del Fenrulk, humo de Shin. */
-const IA2=c=>{const o=window.IA2_OFF;return!(o&&(o==='both'||o===c))};const IA2F=k=>!(window.IA2X&&window.IA2X[k]);
+const IA2=c=>{const o=window.IA2_OFF;if(o&&(o==='both'||o===c))return false;return!aiD().noIA2};const IA2F=k=>!(window.IA2X&&window.IA2X[k]);
 const IA2EXV=4;
 function ia2Blast(p,b){const al=p.t==='Yz'||p.t==='Bb',w={Vf:1.6,Ci:1.6,Da:.8,Fb:.9,Yz:1,Bb:.8}[p.t]||0;if(!w)return 0;let n=0;
   for(const q of b){if(q===p||q.id===p.id||T[q.t].fixed||q.air||HP(q)<=0||cheb(q,p)>2)continue;if(al?q.c===p.c:q.c!==p.c)n++}return n*w}
