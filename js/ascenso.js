@@ -656,7 +656,10 @@ function ascClk(st,on){let el=document.getElementById('ascclk');
   if(!ASCB||!st){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='ascclk';el.style.cssText='position:fixed;left:14px;top:72px;z-index:40;padding:7px 12px;border-radius:10px;background:#0d0b0acc;border:1px solid #b8902e88;color:#efe6d2;font:600 13px Inter,sans-serif;box-shadow:0 4px 14px #000a;pointer-events:none;font-variant-numeric:tabular-nums';document.body.appendChild(el)}
   const cur=st.cur&&st.cur.k===ASCB.k?st.cur.ms:0;
-  el.innerHTML=`⏱️ Esta sala <b style="color:#f3d27e">${ascHMS(cur)}</b> · Total <b style="color:#f3d27e">${ascHMS(ascTTot(st))}</b>${on?'':' <span style="opacity:.6">⏸</span>'}`}
+  const vt=typeof VERT==='function'&&VERT();   /* 9-dic-2026 (lo pidió David): móvil en vertical = reloj corto arriba a la derecha; jugando, debajo del marcador a la izquierda de ⚙ */
+  el.innerHTML=vt?`⏱️ <b style="color:#f3d27e">${ascHMS(cur)}</b> · Total <b style="color:#f3d27e">${ascHMS(ascTTot(st))}</b>${on?'':' ⏸'}`:`⏱️ Esta sala <b style="color:#f3d27e">${ascHMS(cur)}</b> · Total <b style="color:#f3d27e">${ascHMS(ascTTot(st))}</b>${on?'':' <span style="opacity:.6">⏸</span>'}`;
+  if(vt){const sb=document.body.classList.contains('cornui')&&document.getElementById('sb'),r0=sb?sb.getBoundingClientRect():null,r=r0&&r0.height?r0:null;
+    if(r){el.style.setProperty('top',Math.round(r.bottom+8)+'px','important');el.style.setProperty('right','84px','important')}else{el.style.removeProperty('top');el.style.removeProperty('right')}}}
 let ASCT_L=performance.now();
 setInterval(()=>{const now=performance.now(),dt=Math.min(2000,now-ASCT_L);ASCT_L=now;
   if(!ASCB){ascClk(null);return}

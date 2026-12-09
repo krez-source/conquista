@@ -772,6 +772,19 @@ function init3D(){
       try{el.setPointerCapture(e.pointerId)}catch(_){}try{const p=el.requestPointerLock&&el.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}
       e.preventDefault();return}
     if(e.button===0)down={x:e.clientX,y:e.clientY}});
+  /* 9-dic-2026 (lo pidió David): LUPA en el móvil. Mantener el dedo quieto ~0,35 s sobre el tablero enseña encima del dedo un círculo con esa zona ampliada (sin mover la cámara); se mueve con el dedo y al soltar desaparece sin seleccionar nada. */
+  if(MOVIL){const lp=LUPA;let tm=0,x0=0,y0=0,ctrOn=true;
+    const show=(x,y)=>{if(!lp.el){lp.el=document.createElement('canvas');lp.el.id='lupa';document.body.appendChild(lp.el)}
+      const L=lp.L,d=Math.min(2,devicePixelRatio||1);if(lp.el.width!==Math.round(L*d)){lp.el.width=lp.el.height=Math.round(L*d)}
+      lp.x=x;lp.y=y;let lx=x-L/2,ly=y-L-34;if(ly<4)ly=Math.min(innerHeight-L-4,y+34);lx=Math.max(4,Math.min(innerWidth-L-4,lx));
+      lp.el.style.left=lx+'px';lp.el.style.top=ly+'px';lp.el.style.display='block'};
+    const stop=()=>{clearTimeout(tm);tm=0;if(lp.on){lp.on=false;if(lp.el)lp.el.style.display='none';ctr.enabled=ctrOn;down=null}};
+    el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;clearTimeout(tm);x0=e.clientX;y0=e.clientY;
+      tm=setTimeout(()=>{tm=0;lp.on=true;ctrOn=ctr.enabled;ctr.enabled=false;show(x0,y0);try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},350)});
+    el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')return;if(lp.on){show(e.clientX,e.clientY);e.preventDefault();return}
+      if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10){clearTimeout(tm);tm=0}});
+    el.addEventListener('pointerup',e=>{if(lp.on){stop();e.stopImmediatePropagation()}else stop()});
+    el.addEventListener('pointercancel',stop);el.addEventListener('contextmenu',e=>e.preventDefault());}
   // ficha al pasar el ratón por encima de una carta
   const tip=document.createElement('div');tip.className='ctip glass';tip.hidden=true;document.getElementById('slot3d').appendChild(tip);
   const cellAt=(cx,cy)=>{const rc=el.getBoundingClientRect();ray.setFromCamera({x:(cx-rc.left)/rc.width*2-1,y:-(cy-rc.top)/rc.height*2+1},cam);
@@ -838,10 +851,15 @@ function init3D(){
     if(FX.length)for(let i=FX.length-1;i>=0;i--)if(!FX[i](t))FX.splice(i,1);
     if(R3.cine)R3.cine(t);
     if(R3.selObj)R3.selObj.position.y=.15+Math.sin(t/250)*.05;
-    cardFace();if(!FPSNO&&!(typeof showCards!=='undefined'&&showCards&&document.getElementById('gal'))/* con el compendio abierto (tapa toda la pantalla) el tablero no se dibuja */&&(!VSC.length||(R3.vsSkip=(R3.vsSkip||0)+1)%4===0))renderer.render(scene,cam)};   // durante un combate el tablero de detrás casi no se ve: se redibuja 1 de cada 4
+    cardFace();if(!FPSNO&&!(typeof showCards!=='undefined'&&showCards&&document.getElementById('gal'))/* con el compendio abierto (tapa toda la pantalla) el tablero no se dibuja */&&(!VSC.length||(R3.vsSkip=(R3.vsSkip||0)+1)%4===0)){renderer.render(scene,cam);if(LUPA.on)lupaDraw(renderer.domElement)}};   // durante un combate el tablero de detrás casi no se ve: se redibuja 1 de cada 4
   requestAnimationFrame(tick);
 }
 // el dado de maná queda a la misma altura que la barra de Terminar turno
+/* LUPA del móvil: se dibuja justo después de cada fotograma del tablero (copia ampliada de la zona del dedo) */
+const LUPA={on:false,el:null,x:0,y:0,L:220,Z:2.2};
+function lupaDraw(src){const lp=LUPA;if(!lp.el)return;try{const g=lp.el.getContext('2d'),rc=src.getBoundingClientRect(),k=src.width/rc.width,W=lp.el.width,sw=lp.L/lp.Z*k;
+  g.clearRect(0,0,W,W);g.save();g.beginPath();g.arc(W/2,W/2,W/2,0,Math.PI*2);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,W);
+  g.drawImage(src,(lp.x-rc.left)*k-sw/2,(lp.y-rc.top)*k-sw/2,sw,sw,0,0,W,W);g.restore()}catch(e){}}
 function alignMana(){const m=document.getElementById('mana'),b=document.querySelector('.bottom');if(!m||!b)return;if(m.parentNode!==b)b.appendChild(m)}
 function resize3D(){
   if(!R3)return;const slot=R3.renderer.domElement.parentElement;if(!slot)return;
