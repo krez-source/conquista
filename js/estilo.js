@@ -154,9 +154,10 @@ function estTag(atk,hp,mx,c){const k='e'+atk+'/'+hp+'/'+mx+c;if(VOXC[k])return V
 const voxFig0=voxFig;
 voxFig=function(o,k,p){if(!estFigs()||window.VOX_OFF||!DEPIE||!o||!o.userData.stand)return voxFig0(o,k,p);
   const F=estFig(k);if(!F)return voxFig0(o,k,p);if(!VOXD[k])voxLoad(k);   /* los cubitos hacen falta para el estallido al morir */
-  const lado=p?p.c:'blue',s=1.08*(VOXS[k]||1),t=new THREE.Group(),m=new THREE.Mesh(F.geo,F.mat[lado]),b=estBase(lado),ph=Math.random()*9;
+  const lado=p?p.c:'blue',s=1.08*(VOXS[k]||1),t=new THREE.Group(),m=new THREE.Mesh(F.geo,F.mat[lado]),b=estBase(lado);
   m.castShadow=true;m.receiveShadow=false;m.scale.setScalar(s);m.userData.vox=1;m.userData.s=s;m.userData.k=k;
-  m.onBeforeRender=()=>{const q=performance.now()/1000+ph,w=Math.sin(q*2);m.scale.set(s*(1-.006*w),s*(1+.014*w),s);m.rotation.y=-.2+.13*Math.sin(q*.55);m.material=m.userData.hurt>performance.now()?F.mat.hurt:F.mat[lado]};
+  m.rotation.y=-.1;   /* quietas, sin respirar ni balancearse (12-dic-2026, lo pidió David) */
+  m.onBeforeRender=()=>{m.material=m.userData.hurt>performance.now()?F.mat.hurt:F.mat[lado]};
   t.position.set(0,.1,VOX_Z*.75);t.rotation.x=-VOX_INC*.9;t.add(m);o.add(t);
   const bs=new THREE.Mesh(b.g,b.m),be=new THREE.Mesh(b.e,b.em);bs.position.set(0,.055,VOX_Z*.75);be.position.set(0,.07,VOX_Z*.75);be.rotation.x=Math.PI/2;be.rotation.z=Math.PI/8;bs.castShadow=bs.receiveShadow=true;o.add(bs,be);
   o.userData.flip.visible=false;o.userData.vox=m;if(o.userData.aura)o.userData.aura.visible=false;
@@ -188,8 +189,8 @@ function sombMat(c){const k='m'+c;if(SOMB[k])return SOMB[k];const col=c==='red'?
     sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 rimC;uniform float rimF;\nvoid main() {').replace('#include <emissivemap_fragment>',`{vec3 V=normalize(vViewPosition);float f=1.-clamp(dot(normal,V),0.,1.),k=max(dot(normal,normalize(vec3(-.55,.75,.5))),0.);
       totalEmissiveRadiance+=diffuseColor.rgb*(.1+1.6*k*k);sombR=rimC*pow(f,2.6)*rimF;}`).replace('#include <tonemapping_fragment>','gl_FragColor.rgb=gl_FragColor.rgb*.12+sombR;').replace('uniform float rimF;','uniform float rimF;vec3 sombR=vec3(0.);')};m.customProgramCacheKey=()=>'estsomb';return m};
   return SOMB[k]={tela:mk({color:0x1a1c24,roughness:.8,metalness:0},.42),arma:mk({color:0x8a909c,roughness:.35,metalness:.5},.3),ojos:new THREE.MeshBasicMaterial({color:col}),cara:new THREE.MeshBasicMaterial({color:0x010102})}}
-function sombFig(c){const g=sombGeo(),m=sombMat(c),t=new THREE.Group(),ph=Math.random()*9;for(const k of['tela','arma','ojos','cara']){const q=new THREE.Mesh(g[k],m[k]);q.castShadow=k==='tela';t.add(q)}
-  const cu=t.children[0];cu.onBeforeRender=()=>{const w=Math.sin(performance.now()/1000*1.7+ph);t.scale.set(1.02*(1-.005*w),1.02*(1+.012*w),1.02)};t.position.set(0,.1,VOX_Z*.75);t.rotation.x=-.3;return t}
+function sombFig(c){const g=sombGeo(),m=sombMat(c),t=new THREE.Group();for(const k of['tela','arma','ojos','cara']){const q=new THREE.Mesh(g[k],m[k]);q.castShadow=k==='tela';t.add(q)}
+  t.scale.setScalar(1.02);t.position.set(0,.1,VOX_Z*.75);t.rotation.x=-.3;return t}
 function sombPon(o,c,quita){const t=sombFig(c);o.add(t);if(quita)return t;const b=estBase(c),bs=new THREE.Mesh(b.g,b.m),be=new THREE.Mesh(b.e,b.em);bs.position.set(0,.055,VOX_Z*.75);be.position.set(0,.07,VOX_Z*.75);be.rotation.x=Math.PI/2;be.rotation.z=Math.PI/8;bs.castShadow=bs.receiveShadow=true;o.add(bs,be);
   o.userData.flip.visible=false;if(o.userData.aura)o.userData.aura.visible=false;t.children.concat(bs,be).forEach(q=>q.userData.cell=o.userData.cell);return t}
 /* trozos negros que saltan al descubrirse */
