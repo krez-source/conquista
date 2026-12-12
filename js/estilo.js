@@ -124,7 +124,7 @@ const ESF={};   /* clave -> {geo,mat,asp} | 1 (bajando) | 0 (no hay) */
 function estFig(k){const f=ESF[k];if(f!==undefined)return f&&f.geo?f:null;ESF[k]=1;const im=new Image();
   im.onload=()=>{try{const Wd=im.width/3,H=im.height,cut=(x)=>{const c=document.createElement('canvas');c.width=Wd;c.height=H;c.getContext('2d').drawImage(im,-x,0);return c},A=cut(0),B=cut(Wd),C3=cut(Wd*2),da=A.getContext('2d').getImageData(0,0,Wd,H).data,db=B.getContext('2d').getImageData(0,0,Wd,H).data;
       const map=new THREE.CanvasTexture(A);map.encoding=THREE.sRGBEncoding;map.anisotropy=8;const nrm=new THREE.CanvasTexture(C3);nrm.anisotropy=8;
-      const st=8,nx=Math.ceil(Wd/st),ny=Math.ceil(H/st),s=1.3/H,DE=.4,hh=(x,y)=>{x=Math.max(0,Math.min(Wd-1,x|0));y=Math.max(0,Math.min(H-1,y|0));return db[(y*Wd+x)*4]/255},P=[],U=[],I=[];
+      const st=8,nx=Math.ceil(Wd/st),ny=Math.ceil(H/st),s=1.3/H,DE=.07,hh=(x,y)=>{x=Math.max(0,Math.min(Wd-1,x|0));y=Math.max(0,Math.min(H-1,y|0));return db[(y*Wd+x)*4]/255},P=[],U=[],I=[];
       for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=Math.min(Wd,i*st),y=Math.min(H,j*st);let h=0;for(const[a,b]of[[0,0],[-2,0],[2,0],[0,-2],[0,2]])h+=hh(x+a,y+b);P.push((x-Wd/2)*s,(H-y)*s,h/5*DE);U.push(x/Wd,1-y/H)}
       const al=(i,j)=>{for(let b=0;b<=st;b+=1)for(let a=0;a<=st;a+=1){const x=i*st+a,y=j*st+b;if(x<Wd&&y<H&&da[(y*Wd+x)*4+3]>60)return true}return false},q=nx+1;
       for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(al(i,j)){const a=j*q+i,b=a+1,c=a+q,d=c+1;I.push(a,c,b,b,c,d)}
@@ -143,7 +143,7 @@ function estFig(k){const f=ESF[k];if(f!==undefined)return f&&f.geo?f:null;ESF[k]
             .replace('#include <tonemapping_fragment>',`{vec3 c=gl_FragColor.rgb*pie;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.16);c=max(c,0.);c=c*(1.+c*.12)/(1.+c*.5);
               c=mix(c,vec3(1.,.1,.05)*(.12+l*2.2),hurtK*.7);gl_FragColor.rgb=c;}`)};m.customProgramCacheKey=()=>'estfig2';return m};
       ESF[k]={geo:g,mat:{red:mk(0xff5a3c),blue:mk(0x4fc8ff),hurt:mk(0,1)}};if(typeof S!=='undefined'&&S&&S.phase==='play'&&!animating)render()}catch(e){console.warn('figura',k,e);ESF[k]=0}};
-  im.onerror=()=>{ESF[k]=0};im.src='art/fig/'+k+'.webp';return null}
+  im.onerror=()=>{ESF[k]=0};im.src='art/fig/'+k+'.webp?v=2'   /* subir el número al rehacer las figuras: así no sale la copia guardada */;return null}
 function estBase(c){const k='base'+c;if(EST[k])return EST[k];const T0=estStone(),col=c==='red'?0xff3a22:0x2f9dff,g=new THREE.CylinderGeometry(.36,.43,.11,8,1),e=new THREE.TorusGeometry(.405,.014,6,8);
   return EST[k]={g,e,m:new THREE.MeshStandardMaterial({map:T0.map,normalMap:T0.nrm,color:0x3c4347,roughness:.6,metalness:.3,flatShading:true}),em:new THREE.MeshBasicMaterial({color:col})}}
 function estTag(atk,hp,mx,c){const k='e'+atk+'/'+hp+'/'+mx+c;if(VOXC[k])return VOXC[k];const cv=document.createElement('canvas');cv.width=256;cv.height=88;const x=cv.getContext('2d'),B=c==='red'?'#ff6a4a':'#62c4ff';
@@ -162,6 +162,54 @@ voxFig=function(o,k,p){if(!estFigs()||window.VOX_OFF||!DEPIE||!o||!o.userData.st
   o.userData.flip.visible=false;o.userData.vox=m;if(o.userData.aura)o.userData.aura.visible=false;
   if(p){const e=new THREE.Sprite(estTag(ATKP(p.t,p),HP(p),Math.max(HP(p),T[p.t].hp),lado));e.scale.set(.62,.213,1);e.position.set(0,1.28,VOX_Z-.55);e.renderOrder=7;o.add(e)}
   return true};
+
+/* ---------- rivales ocultos: la misma figura negra para todos (12-dic-2026, lo pidió David) ----------
+   Un encapuchado en 3D. Cuando la carta se descubre (recibe daño, combate…) se rompe y sale la figura de verdad. */
+const SOMB={vis:new Set(),rev:{}};
+function estJunta(L){let n=0;L=L.map(g=>g.index?g.toNonIndexed():g);L.forEach(g=>n+=g.attributes.position.count);const o=new THREE.BufferGeometry();
+  for(const[k,m]of[['position',3],['normal',3]]){const F=new Float32Array(n*m);let i=0;for(const g of L){F.set(g.attributes[k].array,i);i+=g.attributes[k].array.length}o.setAttribute(k,new THREE.BufferAttribute(F,m))}return o}
+function sombGeo(){if(SOMB.g)return SOMB.g;
+  /* tela: alrededor (a) y hacia arriba (v), con pliegues que se abren abajo */
+  const tela=(nv,fn)=>{const na=72,P=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=na;i++)P.push(...fn(i/na*Math.PI*2,j/nv));for(let j=0;j<nv;j++)for(let i=0;i<na;i++){const a=j*(na+1)+i,b=a+na+1;I.push(a,b,a+1,a+1,b,b+1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
+  const mez=(T,v)=>{for(let i=1;i<T.length;i++)if(v<=T[i][0]){const a=T[i-1],b=T[i],u=(v-a[0])/(b[0]-a[0]),q=u*u*(3-2*u);return a[1]+(b[1]-a[1])*q}return T[T.length-1][1]};
+  const tunica=tela(26,(a,v)=>{const R=mez([[0,.33],[.45,.2],[.72,.2],[.88,.225],[1,.07]],v)*(1+(.13*(1-v)**1.3+.015)*Math.sin(a*9+Math.sin(v*4)*1.2)+.05*(1-v)*Math.sin(a*4+1));return[Math.sin(a)*R*1.08,v*.86+(v<.01?.02*Math.sin(a*13):0),Math.cos(a)*R*.82]});
+  const capa=tela(14,(a,v)=>{const R=mez([[0,.285],[.6,.25],[1,.085]],v)*(1+.055*(1-v)*Math.sin(a*11));return[Math.sin(a)*R*1.16,.56+v*.33-(1-v)**2*.05*(1+Math.sin(a*7)+.6*Math.sin(a*17)),Math.cos(a)*R*.86]});
+  const cap=new THREE.SphereGeometry(.155,40,28,0,Math.PI*2,.82,Math.PI-.82);cap.rotateX(Math.PI/2+.12);{const p=cap.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const k=Math.max(0,y/.155),b=Math.max(0,-z/.155);y*=1.2;y+=k*k*.05;z-=k*.05+b*.03;x*=1-.22*k*k;p.setXYZ(i,x,y+.99,z)}cap.computeVertexNormals()}
+  const borde=new THREE.TorusGeometry(.117,.017,8,36);borde.scale(.96,1.22,1);borde.rotateX(.12);borde.translate(0,.985,.1);
+  const tubo=(A,B,r0,r1)=>{const a=new THREE.Vector3(...A),b=new THREE.Vector3(...B),g=new THREE.CylinderGeometry(r1,r0,a.distanceTo(b),14,1);g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize())));g.translate((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);return g};
+  const mangas=[-1,1].flatMap(q=>[tubo([q*.22,.74,.03],[q*.2,.58,.16],.075,.07),tubo([q*.2,.6,.15],[q*.035,.6,.27],.06,.078)]);
+  const hoja=new THREE.CylinderGeometry(.034,.004,.52,4,1);hoja.scale(1,1,.35);hoja.translate(0,.28,.29);
+  const guarda=new THREE.BoxGeometry(.2,.026,.04);guarda.translate(0,.545,.29);const pomo=new THREE.SphereGeometry(.026,10,8);pomo.translate(0,.69,.29);
+  const ojos=[-1,1].map(q=>{const e=new THREE.SphereGeometry(.0165,10,8);e.scale(1.5,.6,.6);e.rotateZ(q*.25);e.translate(q*.043,.995,.118);return e}),cara=new THREE.SphereGeometry(.128,20,16);cara.scale(.9,1.1,.8);cara.translate(0,.985,.005);
+  return SOMB.g={tela:estJunta([tunica,capa,cap,borde,...mangas]),arma:estJunta([hoja,guarda,tubo([0,.55,.29],[0,.68,.29],.015,.015),pomo]),ojos:estJunta(ojos),cara}}
+function sombMat(c){const k='m'+c;if(SOMB[k])return SOMB[k];const col=c==='red'?0xff4a30:0x3fa8ff;
+  const mk=(o,f)=>{const m=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,...o});m.onBeforeCompile=sh=>{sh.uniforms.rimC={value:new THREE.Color(col)};sh.uniforms.rimF={value:f};
+    sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform vec3 rimC;uniform float rimF;\nvoid main() {').replace('#include <emissivemap_fragment>',`{vec3 V=normalize(vViewPosition);float f=1.-clamp(dot(normal,V),0.,1.),k=max(dot(normal,normalize(vec3(-.55,.75,.5))),0.);
+      totalEmissiveRadiance+=diffuseColor.rgb*(.1+1.6*k*k);sombR=rimC*pow(f,2.6)*rimF;}`).replace('#include <tonemapping_fragment>','gl_FragColor.rgb=gl_FragColor.rgb*.12+sombR;').replace('uniform float rimF;','uniform float rimF;vec3 sombR=vec3(0.);')};m.customProgramCacheKey=()=>'estsomb';return m};
+  return SOMB[k]={tela:mk({color:0x1a1c24,roughness:.8,metalness:0},.42),arma:mk({color:0x8a909c,roughness:.35,metalness:.5},.3),ojos:new THREE.MeshBasicMaterial({color:col}),cara:new THREE.MeshBasicMaterial({color:0x010102})}}
+function sombFig(c){const g=sombGeo(),m=sombMat(c),t=new THREE.Group(),ph=Math.random()*9;for(const k of['tela','arma','ojos','cara']){const q=new THREE.Mesh(g[k],m[k]);q.castShadow=k==='tela';t.add(q)}
+  const cu=t.children[0];cu.onBeforeRender=()=>{const w=Math.sin(performance.now()/1000*1.7+ph);t.scale.set(1.02*(1-.005*w),1.02*(1+.012*w),1.02)};t.position.set(0,.1,VOX_Z*.75);t.rotation.x=-.3;return t}
+function sombPon(o,c,quita){const t=sombFig(c);o.add(t);if(quita)return t;const b=estBase(c),bs=new THREE.Mesh(b.g,b.m),be=new THREE.Mesh(b.e,b.em);bs.position.set(0,.055,VOX_Z*.75);be.position.set(0,.07,VOX_Z*.75);be.rotation.x=Math.PI/2;be.rotation.z=Math.PI/8;bs.castShadow=bs.receiveShadow=true;o.add(bs,be);
+  o.userData.flip.visible=false;if(o.userData.aura)o.userData.aura.visible=false;t.children.concat(bs,be).forEach(q=>q.userData.cell=o.userData.cell);return t}
+/* trozos negros que saltan al descubrirse */
+function sombRompe(x,z,c){const n=34,g=SOMB.tr||(SOMB.tr=new THREE.TetrahedronGeometry(.07)),m=new THREE.InstancedMesh(g,sombMat(c).tela,n),D=[],O=new THREE.Object3D();for(let i=0;i<n;i++){const a=Math.random()*6.28,v=.5+Math.random()*1.5;D.push([Math.cos(a)*v,1.2+Math.random()*2.2,Math.sin(a)*v,.25+Math.random()*.8,Math.random()*9,.5+Math.random()])}
+  m.frustumCulled=false;m.raycast=()=>{};R3.scene.add(m);const t0=performance.now();FX.push(()=>{const t=(performance.now()-t0)/1000;if(t>.95){R3.scene.remove(m);m.dispose&&m.dispose();return false}
+    D.forEach((d,i)=>{O.position.set(x+d[0]*t,Math.max(.03,d[3]+d[1]*t-4.6*t*t),z+VOX_Z*.6+d[2]*t);O.rotation.set(d[4]+t*9,d[4]*2+t*7,0);O.scale.setScalar(d[5]*(1-t/.95));O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.instanceMatrix.needsUpdate=true;return true})}
+function sombSync(V){if(!S||!S.board||S.phase==='setup'){SOMB.vis.clear();SOMB.rev={};return}if(window.VOX_OFF||!DEPIE)return;const now=performance.now();
+  for(const o of R3.dyn.children.slice()){const c=o.userData.cell;if(!c||!o.userData.flip||!o.userData.stand)continue;const p=S.board.find(q=>q.r===c[0]&&q.x===c[1]);if(!p||p.c===V||p.t==='Bo')continue;
+    if(!p.rv&&S.phase!=='over'){sombPon(o,p.c);SOMB.vis.add(p.id);continue}
+    if(S.phase==='over'){SOMB.vis.delete(p.id);continue}
+    if(SOMB.vis.has(p.id)){   /* se acaba de descubrir: en el tablero, justo con el golpe; tras la escena de combate, al volver */
+      if(animating&&!BBRUN){sombEsp(o,p,1e9);continue}
+      SOMB.vis.delete(p.id);const L=S.last||{},es=q=>q&&q[0]===p.r&&q[1]===p.x,far=L.from&&L.to&&Math.max(Math.abs(L.from[0]-L.to[0]),Math.abs(L.from[1]-L.to[1]))>1;
+      SOMB.rev[p.id]=now+(BBRUN&&es(L.to)?(far?620:420):es(L.from)&&BBRUN?60:250)}
+    if(SOMB.rev[p.id]>now)sombEsp(o,p,SOMB.rev[p.id]);else delete SOMB.rev[p.id]}}
+/* mientras llega el momento se ve la figura negra encima de la de verdad, que está escondida */
+function sombEsp(o,p,cuando){const ver=o.children.filter(q=>q.visible&&q!==o.userData.flip&&!(q.isMesh&&(q.geometry===estBase(p.c).g||q.geometry===estBase(p.c).e))),flip=o.userData.flip.visible;ver.forEach(q=>q.visible=false);o.userData.flip.visible=false;
+  const t=sombPon(o,p.c,1);if(cuando>=1e9)return;FX.push(()=>{if(!o.parent)return false;const now=performance.now();if(now<cuando)return true;
+    if(t.parent){o.remove(t);ver.forEach(q=>q.visible=true);o.userData.flip.visible=flip;if(SOMB.rev[p.id]){delete SOMB.rev[p.id];sombRompe(o.position.x,o.position.z,p.c);try{cellFlash(p.r,p.x,p.c==='red'?0xff5a30:0x40a0ff)}catch(e){}}}
+    const k=Math.min(1,(now-cuando)/320),e=1-Math.pow(1-k,3),f=o.userData.vox&&o.userData.vox.parent;if(f)f.scale.setScalar(.55+.45*e+.12*Math.sin(k*Math.PI));return k<1})}
 
 /* ---------- zonas marcadas: un solo contorno brillante alrededor de todas las casillas juntas ---------- */
 const ESTZ={};
@@ -182,6 +230,7 @@ const ESTCOL={a:0xffc24a,v:0xff4a2a,h:0x3dff8a,t:0xb060ff,c:0x38e0e0};
 const sync3D0=sync3D;
 sync3D=function(V,setup,tgt,selId){if(!estFigs()||!R3)return sync3D0(V,setup,tgt,selId);
   const r0=RNG,old=R3.dyn.children.filter(o=>o.raycast&&o.isMesh&&o.geometry.attributes.ed);RNG=null;let r;try{r=sync3D0(V,setup,tgt,selId)}finally{RNG=r0}old.forEach(o=>o.geometry.dispose());
+  try{sombSync(V)}catch(e){console.warn('estilo sombra',e)}
   if(EST.on&&R3.chests)for(const k in R3.chests)if(R3.chests[k].g.visible&&CHEST[k])estZone(CHEST[k],0xc88a22,.07,.011);
   if(setup){const z=[];for(const o of R3.dyn.children)if(o.isMesh&&o.material===MAT.zone){z.push([Math.round((o.position.z-W(0,0).z)/(W(1,0).z-W(0,0).z)),Math.round(o.position.x-W(0,0).x)]);o.visible=false}
     if(z.length)estZone(z,V==='red'?0xff6a4a:0x58b4ff,.13,.012);return r}
