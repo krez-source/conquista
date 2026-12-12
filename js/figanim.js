@@ -1,7 +1,7 @@
-/* (12-dic-2026, lo pidió David): figuras 3D con esqueleto que corren, atacan, encajan golpes y caen. Guerrero de Luz (So_blue) y Arquero de Luz (R_blue).
+/* (12-dic-2026, lo pidió David): figuras 3D con esqueleto que corren, atacan, encajan golpes y caen. Guerrero de Luz (So_blue), Arquero de Luz (R_blue) y Mago Blanco (Ma_blue: el rayo sale del orbe de su bastón; «orbe»:1).
    dis = ms que tarda en tensar el arco: de lejos, el golpe del juego (flecha y números) espera a que suelte; de cerca golpea con el arco (clip «tajo»).
    Los .glb se hacen con tools/figuras_anim (cuerpo de ComfyUI + rig_so.py + mov.py). Al rehacerlos: pasar por tools/figuras_anim/ligero.py a art/anim/ y subir v. Solo con el estilo Mazmorra en PC. */
-const FA={K:{So_blue:{url:'art/anim/So_blue.glb',esc:1.36,v:1},R_blue:{url:'art/anim/R_blue.glb',esc:1.36,v:1,dis:620}},I:new Map(),muertos:[]};
+const FA={K:{So_blue:{url:'art/anim/So_blue.glb',esc:1.36,v:1},R_blue:{url:'art/anim/R_blue.glb',esc:1.36,v:1,dis:620},Ma_blue:{url:'art/anim/Ma_blue.glb',esc:1.33,v:1,dis:700,orbe:1}},I:new Map(),muertos:[]};
 function faTpl(k){const K=FA.K[k];if(!K)return null;if(K.buf)return K;if(!K.req){K.req=1;fetch(K.url+'?v='+(K.v||1)).then(r=>{if(!r.ok)throw Error('no está '+K.url);return r.arrayBuffer()}).then(b=>{K.buf=b;if(S&&S.phase==='play'&&!animating)render()}).catch(e=>console.warn('figanim',e))}return null}
 function faNew(k,id,lado){const K=FA.K[k],I={k,id,lado,root:new THREE.Group(),yaw:null,yt:null,run:null,act:null};FA.I.set(id,I);
   new THREE.GLTFLoader().parse(K.buf.slice(0),'',g=>{const sc=g.scene;sc.position.y=.46;const w=new THREE.Group();w.add(sc);w.scale.setScalar(K.esc);I.w=w;I.root.add(w);I.mats=[];
@@ -38,6 +38,20 @@ bbProj=function(k,wa,wd,col,ms,sz){const I=k==='arrow'&&FA.tira;if(!I||!I.mx)ret
   FX.push(t=>{if(t0===null)t0=t;const q=Math.min(1,(t-t0)/ms),a=P(q*.94+.04),b=P(q*.94+.06);g.position.copy(a);g.lookAt(b);gl.position.copy(b);
     if(n++%2===0){const s=bbSpr('ball',0x9af4ff,1);s.position.copy(a);s.scale.setScalar(.16);let t1=null;FX.push(u=>{if(t1===null)t1=u;const z=(u-t1)/320;s.material.opacity=.6*Math.max(0,1-z);s.scale.setScalar(.16*(1-z*.6));if(z>=1){R3.scene.remove(s);s.material.dispose();return false}return true})}
     if(q>=1){R3.scene.remove(g);R3.scene.remove(gl);gl.material.dispose();g.children.forEach(m=>m.material.dispose());return false}return true})};
+/* el rayo del mago, de fuego (lo pidió David: su habilidad es de fuego): el orbe se carga mientras lo levanta y el rayo sale de él */
+const faOrbe=I=>{let b=null;I.w.traverse(o=>{if(o.name==='orbe')b=o});return b};
+function faCarga(I,ms){const b=faOrbe(I);if(!b)return;const g=bbSpr('ball',0xff5a14,1),h=bbSpr('ball',0xffc060,1);g.material.opacity=h.material.opacity=0;let t0=null;FX.push(t=>{if(t0===null)t0=t;const e=t-t0,k=Math.min(1,e/ms),z=e<ms?1:Math.max(0,1-(e-ms)/420);b.getWorldPosition(g.position);h.position.copy(g.position);const l=1+.12*Math.sin(t*.05);g.scale.setScalar(Math.max(.01,(.3+1.1*k*k)*l*z));h.scale.setScalar(Math.max(.01,.5*k*k*l*z));g.material.opacity=.75*z;h.material.opacity=.9*z;
+    if(z<=0){for(const s of[g,h]){R3.scene.remove(s);s.material.dispose()}return false}return true})}
+const bbProjB=bbProj;
+bbProj=function(k,wa,wd,col,ms,sz){const I=FA.tira,b=I&&I.mx&&FA.K[I.k].orbe&&faOrbe(I);if(!b)return bbProjB(k,wa,wd,col,ms,sz);
+  const A=new THREE.Vector3(),B=new THREE.Vector3(wd.x,.62,wd.z+VOX_Z*.75),D=new THREE.Vector3(),U=new THREE.Vector3(),L=[];b.getWorldPosition(A);const N=Math.max(18,Math.round(A.distanceTo(B)*11));for(let j=0;j<3;j++)for(let i=0;i<N;i++){const s=bbSpr('ball',j?0xff3c08:0xff8a24,1);s.material.opacity=0;L.push([s,j,i/(N-1)])}
+  const im=bbSpr('ball',0xff6a1a,1);im.material.opacity=0;let t0=null,lt=0,Z=[];
+  FX.push(t=>{if(t0===null)t0=t;const e=t-t0,fr=Math.min(1,e/(ms*.75)),ap=e>ms+120?Math.max(0,1-(e-ms-120)/200):1;b.getWorldPosition(A);D.subVectors(B,A);U.set(-D.z,0,D.x).normalize();
+    if(t-lt>55||!Z.length){lt=t;Z=[0,1,2].map(j=>Array.from({length:9},(_,i)=>i===0||i===8?[0,0]:[(Math.random()-.5)*(j?.5:.14),(Math.random()-.5)*(j?.42:.12)]))}
+    for(const[s,j,k]of L){const q=k*8,i=Math.min(7,Math.floor(q)),w=q-i,x=Z[j][i][0]*(1-w)+Z[j][i+1][0]*w,y=Z[j][i][1]*(1-w)+Z[j][i+1][1]*w;s.position.copy(A).addScaledVector(D,k).addScaledVector(U,x);s.position.y+=y;s.scale.setScalar(j?.10:.19);s.material.opacity=k<=fr?(j?.6:.7)*ap:0}
+    if(ap===1&&fr>.2){const k=Math.random()*fr,s=bbSpr('ball',Math.random()<.4?0xffb030:0xff4a10,1),v=.5+Math.random()*.7,z0=.1+Math.random()*.16;s.position.copy(A).addScaledVector(D,k).addScaledVector(U,(Math.random()-.5)*.3);let t1=null;FX.push(u=>{if(t1===null)t1=u;const q=(u-t1)/420;s.position.y+=v*.012;s.scale.setScalar(z0*Math.max(.05,1-q));s.material.opacity=.85*Math.max(0,1-q);if(q>=1){R3.scene.remove(s);s.material.dispose();return false}return true})}   /* llamas que suben */
+    im.position.copy(B);im.scale.setScalar(.9+.25*Math.sin(t*.06));im.material.opacity=fr>=1?.8*ap:0;
+    if(ap<=0){for(const[s]of L){R3.scene.remove(s);s.material.dispose()}R3.scene.remove(im);im.material.dispose();return false}return true})};
 /* golpes en el tablero */
 const boardBattleA=boardBattle,bbWeaponA=bbWeapon;let faSinArma=0;
 bbWeapon=function(){if(faSinArma>performance.now())return;return bbWeaponA.apply(this,arguments)};   /* ya lleva su espada */
@@ -48,7 +62,7 @@ boardBattle=function(V){try{const L=S.last,b=L.battle,ga=bbGrp(L.from[0],L.from[
       const cerca=I=>I.ac.tajo?'tajo':'atacar',dis=far&&A&&A.mx&&FA.K[A.k].dis||0;
       if(A&&A.mx){A.yt=y;faPlay(A,far?'atacar':cerca(A),.07);A.act.timeScale=far&&!dis?420/H:1;if(!far)faSinArma=performance.now()+60}
       if(D&&D.mx){D.yt=y+Math.PI;if(b.aHp0>b.aHp1&&b.dHp1>0&&!far){D.noG=performance.now()+H+700;setTimeout(()=>{if(!D.muere)faPlay(D,cerca(D),.07)},H-60)}}
-      if(dis){BBRUN=true;setTimeout(()=>{const o=S.last;FA.gol.t=performance.now();S.last=L;FA.tira=A;try{boardBattleA(V);if(L.battle.vol)setTimeout(()=>{FA.tira=null},500);else FA.tira=null}catch(e){console.error(e);BBRUN=false;animating=false;render()}finally{S.last=o}},dis);return}}
+      if(dis){BBRUN=true;if(FA.K[A.k].orbe)faCarga(A,dis);setTimeout(()=>{const o=S.last;FA.gol.t=performance.now();S.last=L;FA.tira=A;try{boardBattleA(V);if(L.battle.vol)setTimeout(()=>{FA.tira=null},500);else FA.tira=null}catch(e){console.error(e);BBRUN=false;animating=false;render()}finally{S.last=o}},dis);return}}
   }catch(e){console.warn('figanim',e)}return boardBattleA.apply(this,arguments)};
 /* al morir: cae al suelo y se hunde, en vez de romperse en cubitos */
 const shatterA=shatter;
