@@ -56,6 +56,8 @@ function movLadrillo(){const N=512,cv=document.createElement('canvas');cv.width=
   m.rotation.x=-Math.PI/2;m.position.y=-.56;m.name='SueloMovil';m.renderOrder=-1;return m}
 // se llama desde init3D: todo lo que no es tablero ni luces pasa a ser parte del nivel del cementerio
 function mapaInit(scene,OLD,tablero){
+  /* 13-dic-2026 (lo pidió David): al entrar no se ve el tablero viejo detrás del menú; el dibujo 3D sale con un fundido cuando el escenario está listo */
+  try{const cv=R3.renderer.domElement;cv.style.transition='opacity .8s';cv.style.opacity='0'}catch(e){}
   const cofres=new Set(Object.values(R3.chests||{}).map(c=>c.g));
   MAP_OLD=OLD;MAP_BASE=new THREE.Group();MAP_BASE.name='Map_Cementerio_decorado';
   for(const o of scene.children.slice())if(!(o.isLight||o===R3.dyn||o.material&&o.material===GRIDMAT||tablero.has(o)||cofres.has(o)))MAP_BASE.add(o);
@@ -86,7 +88,7 @@ function mapaPon(n){if(!R3||!MAPAS[n]||n===MAP_ACT)return;
 function mapaMira(){const m=MAP_MEM[MAP_ACT];if(!m)return;
   if(!m.ok&&(MAPAS[MAP_ACT].listo()||Date.now()-m.t0>45000))m.ok=true;
   mapaAviso(m.ok||MOVIL?null:MAPAS[MAP_ACT].titulo);   /* 9-dic-2026 (lo pidió David): en el móvil no sale el aviso «Cargando…» (se quedaba mucho rato) */
-  if(!m.ok||m.puesto)return;m.puesto=true;m.g.visible=true;
+  if(!m.ok||m.puesto)return;m.puesto=true;m.g.visible=true;try{R3.renderer.domElement.style.opacity='1'}catch(e){}
   try{if(RAPM)rapStage();if(BOSSM)bossStage()}catch(e){console.warn(e)}
   applyArena();try{gfxApply()}catch(e){}}
 function mapaAviso(titulo){if(!titulo){if(MAP_AVISO){MAP_AVISO.remove();MAP_AVISO=null}return}
