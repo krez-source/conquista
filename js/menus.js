@@ -422,7 +422,9 @@ function render(){
     else if(S.last&&S.last.rez){rezFx(S.last.rez)}
     else if(S.last&&S.last.rev){revFx(S.last.rev)}
     if(S.last&&S.last.area&&S.last.area.length&&R3&&AREAN!==(S.n||0)){AREAN=S.n||0;const L=S.last.area;R3.graveHide=(R3.graveHide||0)+L.filter(z=>z.dead).length;if(animating)STHOLD=new Set(L.map(z=>z.r+','+z.x));
-      afterBattle(()=>{STHOLD=null;try{render()}catch(e){}L.forEach((z,i)=>setTimeout(()=>{floatText(z.r,z.x,z.txt,z.col);cellFlash(z.r,z.x,z.dmg?0xff2030:0x40ff80);try{z.dmg?(String(z.txt).includes('🩸')?bleedSfx(()=>{sfx.clash();sfx.hitRed()}):(sfx.clash(),sfx.hitRed())):sfx.heal()}catch(e){}if(z.dead)shatter(z.t,z.c,z.r,z.x,true)},i*200))},animating?350:S.last.rev?3400:300)}
+      const CG=S.last.sp&&/Carga$/.test(S.last.sp.k);   /* Carga: el daño espera a que la figura 3D caiga y golpee (FA.cargaHit, figanim.js) */
+      afterBattle(()=>{const go=()=>{STHOLD=null;try{render()}catch(e){}L.forEach((z,i)=>setTimeout(()=>{floatText(z.r,z.x,z.txt,z.col);cellFlash(z.r,z.x,z.dmg?0xff2030:0x40ff80);try{z.dmg?(String(z.txt).includes('🩸')?bleedSfx(()=>{sfx.clash();sfx.hitRed()}):(sfx.clash(),sfx.hitRed())):sfx.heal()}catch(e){}if(z.dead)shatter(z.t,z.c,z.r,z.x,true)},i*200))};
+        const d=CG&&typeof FA!=='undefined'&&FA.cargaHit?FA.cargaHit-performance.now():0;d>0?setTimeout(go,d):go()},animating?350:S.last.rev?3400:300)}
     if(S.tickFx&&S.tickFx.n===(S.n||0)&&R3){const L=S.tickFx.list;R3.graveHide=(R3.graveHide||0)+L.filter(z=>z.dead).length;
       setTimeout(()=>L.forEach((z,i)=>setTimeout(()=>{floatText(z.r,z.x,z.txt||(z.v<0?String(z.v)+(z.qm?' 🔥':''):'+'+z.v),z.txt||z.qm?'#ff8a2a':z.v<0?'#c06aff':'#5dff8a');cellFlash(z.r,z.x,z.txt||z.qm?0xff7a20:z.v<0?0x9030ff:0x40ff80);try{z.v<0?(z.bl?bleedSfx(()=>sfx.hitRed()):sfx.hitRed()):sfx.heal()}catch(e){}if(z.dead)shatter(z.t,z.c,z.r,z.x,true)},i*180)),animating?4500:400)}
     if(newBattle||animating||(S.last&&(S.last.chest||S.last.rez||S.last.rev))){}

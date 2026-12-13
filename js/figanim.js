@@ -1,10 +1,12 @@
 /* (12-dic-2026, lo pidió David): figuras 3D con esqueleto que corren, atacan, encajan golpes y caen. Guerrero de Luz (So_blue), Arquero de Luz (R_blue) y Mago Blanco (Ma_blue: el rayo sale del orbe de su bastón; «orbe»:1).
    dis = ms que tarda en tensar el arco: de lejos, el golpe del juego (flecha y números) espera a que suelte; de cerca golpea con el arco (clip «tajo»).
    Los .glb se hacen con tools/figuras_anim (cuerpo de ComfyUI + rig_so.py + mov.py). Al rehacerlos: pasar por tools/figuras_anim/ligero.py a art/anim/ y subir v. Solo con el estilo Mazmorra en PC. */
-const FA={K:{Sf_blue:{url:'art/anim/Sf_blue.glb',esc:1.3,v:2},crm_Ku:{url:'art/anim/crm_Ku.glb',esc:1.45,v:1},crm_Kt:{url:'art/anim/crm_Kt.glb',esc:1.45,v:2},M_blue:{url:'art/anim/M_blue.glb',esc:1.45,v:3},G_blue:{url:'art/anim/G_blue.glb',esc:1.72,v:3,giro:.85},So_blue:{url:'art/anim/So_blue.glb',esc:1.36,v:1},Te_blue:{url:'art/anim/Te_blue.glb',esc:1.36,v:5},R_blue:{url:'art/anim/R_blue.glb',esc:1.36,v:1,dis:620},Ma_blue:{url:'art/anim/Ma_blue.glb',esc:1.33,v:1,dis:700,orbe:1}},I:new Map(),muertos:[]};
+const FA={K:{Sf_blue:{url:'art/anim/Sf_blue.glb',esc:1.3,v:3},crm_Ku:{url:'art/anim/crm_Ku.glb',esc:1.45,v:2},crm_Kt:{url:'art/anim/crm_Kt.glb',esc:1.45,v:3},M_blue:{url:'art/anim/M_blue.glb',esc:1.45,v:4},G_blue:{url:'art/anim/G_blue.glb',esc:1.72,v:4,giro:.85},So_blue:{url:'art/anim/So_blue.glb',esc:1.36,v:2},Te_blue:{url:'art/anim/Te_blue.glb',esc:1.36,v:6},R_blue:{url:'art/anim/R_blue.glb',esc:1.36,v:2,dis:620},Ma_blue:{url:'art/anim/Ma_blue.glb',esc:1.33,v:2,dis:700,orbe:1}},I:new Map(),muertos:[]};
+/* 13-dic-2026: las figuras van comprimidas con Draco (como los escenarios); el descompresor está en lib/draco */
+function faLoader(){if(!FA.L){FA.L=new THREE.GLTFLoader();if(THREE.DRACOLoader){const D=new THREE.DRACOLoader();D.setDecoderPath('lib/draco/');FA.L.setDRACOLoader(D)}}return FA.L}
 function faTpl(k){const K=FA.K[k];if(!K)return null;if(K.buf)return K;if(!K.req){K.req=1;fetch(K.url+'?v='+(K.v||1)).then(r=>{if(!r.ok)throw Error('no está '+K.url);return r.arrayBuffer()}).then(b=>{K.buf=b;if(S&&S.phase==='play'&&!animating)render()}).catch(e=>console.warn('figanim',e))}return null}
 function faNew(k,id,lado){const K=FA.K[k],I={k,id,lado,root:new THREE.Group(),yaw:null,yt:null,run:null,act:null};FA.I.set(id,I);
-  new THREE.GLTFLoader().parse(K.buf.slice(0),'',g=>{const sc=g.scene;sc.position.y=.46;const w=new THREE.Group();w.add(sc);w.scale.setScalar(K.esc);I.w=w;I.root.add(w);I.mats=[];
+  faLoader().parse(K.buf.slice(0),'',g=>{const sc=g.scene;sc.position.y=.46;const w=new THREE.Group();w.add(sc);w.scale.setScalar(K.esc);I.w=w;I.root.add(w);I.mats=[];
     sc.traverse(o=>{if(!o.isSkinnedMesh)return;o.frustumCulled=false;o.castShadow=true;o.raycast=()=>{};const m=o.material;m.emissive=new THREE.Color(.5,.5,.5);m.emissiveMap=m.map;if(m.map)m.map.anisotropy=8;I.mats.push(m)});
     I.mx=new THREE.AnimationMixer(sc);I.ac={};g.animations.forEach(a=>{const c=I.ac[a.name]=I.mx.clipAction(a);if(!/espera|correr/.test(a.name)){c.setLoop(THREE.LoopOnce);c.clampWhenFinished=true}});
     I.mx.addEventListener('finished',e=>{if(I.muere)return;if(I.act===e.action){faPlay(I,'espera',.22);I.yt=null}});I.ac.espera.time=Math.random()*2;faPlay(I,'espera',0);if(I.cola){I.cola();I.cola=null}},e=>console.warn('figanim',e));return I}
@@ -13,9 +15,10 @@ const faRest=(o,I)=>o.rotation.y+(I&&FA.K[I.k].giro||.45);   /* en reposo mira h
 const FAY=.03;let faT=0;
 function faPaso(){const n=performance.now(),dt=Math.min(.06,(n-(faT||n))/1000);faT=n;if(!R3||!R3.dyn)return true;
   for(const I of FA.I.values()){if(!I.mx)continue;const o=I.o,fu=I.muere||I.ata;if(!fu&&(!o||!o.parent))continue;
-    if(I.run&&o&&!fu){const R=I.run,k=Math.min(1,(n-R.t0)/R.T);o.position.set(R.a.x+(R.b.x-R.a.x)*k,0,R.a.z+(R.b.z-R.a.z)*k);if(k>=1){I.run=null;I.yt=null;faPlay(I,'espera',.18)}}
+    if(I.run&&o&&!fu){const R=I.run,k=Math.min(1,(n-R.t0)/R.T);o.position.set(R.a.x+(R.b.x-R.a.x)*k,0,R.a.z+(R.b.z-R.a.z)*k);I.arc=R.salto?Math.sin(Math.PI*k)*R.salto:0;
+      if(k>=1){I.run=null;I.arc=0;if(R.salto){I.yt=Math.atan2(R.tg.x-R.b.x,R.tg.z-R.b.z);faPlay(I,'atacar',.12)}else{I.yt=null;faPlay(I,'espera',.18)}}}
     const gy=fu?0:o.rotation.y,ob=I.yt!==null?I.yt:I.muere?I.yaw:faRest(o,I);if(I.yaw===null)I.yaw=ob;let d=ob-I.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));I.yaw+=d*Math.min(1,dt*(I.yt!==null?16:7));I.w.rotation.y=I.yaw-gy;
-    if(!fu)I.root.position.set(0,FAY-o.position.y,VOX_Z*.75);   /* el juego da un saltito al atacar: aquí va por el suelo */
+    if(!fu)I.root.position.set(0,FAY-o.position.y+(I.arc||0),VOX_Z*.75);   /* el juego da un saltito al atacar: aquí va por el suelo */
     const v=!fu&&o.userData.vox,h=v&&v.userData.hurt||0;if(h>n&&I.h!==h){I.h=h;if(!(I.noG>n)){faPlay(I,'golpe',.06)}}
     const r=h>n?Math.min(1,(h-n)/200):I.rojo>n?(I.rojo-n)/300:0;I.mats.forEach(m=>m.emissive.setRGB(.5+r*1.1,.5-r*.35,.5-r*.35));
     I.mx.update(dt)}
@@ -24,10 +27,20 @@ const voxFigA=voxFig;
 voxFig=function(o,k,p){const r=voxFigA(o,k,p);try{if(p&&FA.K[k]&&estFigs()&&DEPIE&&!window.VOX_OFF&&!window.FA_OFF&&o.userData.vox&&o.userData.stand&&faTpl(k)){let I=FA.I.get(p.id);if(!I||I.k!==k||I.muere)I=faNew(k,p.id,p.c);
     if(!FA.on){FA.on=1;FX.push(faPaso)}o.userData.vox.visible=false;I.o=o;I.root.position.set(0,FAY,VOX_Z*.75);o.add(I.root);o.userData.fa=I;{const B=estBase(p.c);o.children.forEach(q=>{if(q.geometry===B.g)q.visible=false;if(q.geometry===B.e)q.position.y=.03})}   /* sin peana: solo el aro del color del bando */if(I.w&&I.yaw!==null)I.w.rotation.y=I.yaw-Math.atan2(R3.cam.position.x-o.position.x,R3.cam.position.z-o.position.z)}}catch(e){console.warn('figanim',e)}return r};
 const sync3DA=sync3D;
-sync3D=function(){const r=sync3DA.apply(this,arguments);try{
+sync3D=function(){
+  /* Carga que mata: el enemigo sigue en su casilla hasta que llega el golpe (FA.ghost); después se rompe como siempre */
+  let b0=null;try{const L=S&&S.last,n=S&&(S.n||0);
+    if(L&&L.sp&&/Carga$/.test(L.sp.k)&&L.to&&FA.ghN!==n){FA.ghN=n;FA.ghost=null;const dz=(L.area||[]).find(z=>z.dead&&z.r===L.to[0]&&z.x===L.to[1]),q=dz&&(FA.prevB||[]).find(p=>p.r===dz.r&&p.x===dz.x);
+      if(q&&!S.board.some(p=>p.id===q.id)){FA.ghost={p:q,n};FA.cargaHit=performance.now()+450}}
+    if(FA.ghost&&FA.ghost.n===n&&performance.now()<(FA.cargaHit||0)-15){b0=S.board;S.board=b0.concat([FA.ghost.p])}}catch(e){}
+  let r;try{r=sync3DA.apply(this,arguments)}finally{if(b0){FA.prevB=b0;S.board=b0}else if(S)FA.prevB=S.board}try{
     for(const[id,I]of FA.I)if(!I.muere&&!(S&&S.board&&S.board.some(p=>p.id===id)))I.fuera=1;else I.fuera=0;
     if(!animating&&!BBRUN)for(const[id,I]of FA.I)if(I.fuera&&!I.muere)FA.I.delete(id);
+    /* 13-dic-2026 (lo pidió David): en una Carga la figura salta hasta la casilla, al caer ataca, y el daño sale con el golpe (FA.cargaHit, lo espera menus.js) */
+    const L=S&&S.last,cg=L&&L.sp&&/Carga$/.test(L.sp.k)&&L.from&&L.to&&FA.cgN!==(S.n||0)?W(L.from[0],L.from[1]):null;
     R3.anim=R3.anim.filter(a=>{const I=a.o.userData.fa;if(!I||!I.mx)return true;const D=a.a.distanceTo(a.b);if(D<.1)return true;
+      const sal=cg&&Math.hypot(a.a.x-cg.x,a.a.z-cg.z)<.3;
+      if(sal){FA.cgN=S.n||0;FA.cargaHit=performance.now()+560+430;I.run={a:a.a.clone(),b:a.b.clone(),t0:performance.now(),T:560,salto:.55+D*.06,tg:W(L.to[0],L.to[1])}}else
       I.run={a:a.a.clone(),b:a.b.clone(),t0:performance.now(),T:260+D*400};I.yt=Math.atan2(a.b.x-a.a.x,a.b.z-a.a.z);a.o.position.copy(a.a);faPlay(I,'correr',.1);return false});
   }catch(e){console.warn('figanim',e)}return r};
 /* la flecha que vuela es la suya (la misma pieza 3D que lleva en el arco) */

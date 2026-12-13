@@ -48,9 +48,15 @@ function estSlabs(r0,c0,r1,c1){const P=[],N=[],U=[],C=[],J={},jit=(r,c)=>J[r+','
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g}
 
 /* ---------- rocas y cristales ---------- */
+/* ruido para los shaders de cristales y braseros (13-dic-2026) */
+const EST_NZ='float eh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat evn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(eh(i),eh(i+vec3(1,0,0)),f.x),mix(eh(i+vec3(0,1,0)),eh(i+vec3(1,1,0)),f.x),f.y),mix(mix(eh(i+vec3(0,0,1)),eh(i+vec3(1,0,1)),f.x),mix(eh(i+vec3(0,1,1)),eh(i+vec3(1,1,1)),f.x),f.y),f.z);}\nfloat efb(vec3 p){return evn(p)*.5+evn(p*2.1)*.27+evn(p*4.3)*.15;}\n';
+const estWP=sh=>{sh.vertexShader=sh.vertexShader.replace('void main() {','varying vec3 vWP;\nvoid main() {vWP=(modelMatrix*vec4(position,1.)).xyz;');sh.fragmentShader=sh.fragmentShader.replace('void main() {','varying vec3 vWP;\n'+EST_NZ+'void main() {')};
 function estRock(seed){const R=estRnd(seed),g=new THREE.IcosahedronGeometry(1,5),p=g.attributes.position,cut=[];for(let i=0;i<15;i++){const v=new THREE.Vector3(R()-.5,R()*.9-.3,R()-.5).normalize();cut.push([v,.5+R()*.26])}
   const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);for(const[n,d]of cut){const k=v.dot(n)-d;if(k>0)v.addScaledVector(n,-k)}v.x*=1.05;v.y*=.95;p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g}
-function estCrystal(){const g=new THREE.CylinderGeometry(.16,.22,1,6,1);const t=new THREE.ConeGeometry(.16,.36,6,1);t.translate(0,.68,0);const a=g.toNonIndexed(),b=t.toNonIndexed(),o=new THREE.BufferGeometry();
+function estCrystal(){const g=new THREE.CylinderGeometry(.16,.22,1,6,3);const t=new THREE.ConeGeometry(.16,.36,6,2);t.translate(0,.68,0);
+  /* 13-dic-2026 (lo pidió David): caras desiguales, como piedra tallada, y no un prisma liso */
+  {const R=estRnd(77),m=new Map();for(const G of[g,t]){const P=G.attributes.position;for(let i=0;i<P.count;i++){const k=P.getX(i).toFixed(3)+','+P.getY(i).toFixed(3)+','+P.getZ(i).toFixed(3);if(!m.has(k))m.set(k,[.8+R()*.38,(R()-.5)*.07]);const[f,dy]=m.get(k),y=P.getY(i);if(Math.abs(P.getX(i))+Math.abs(P.getZ(i))>.01)P.setXYZ(i,P.getX(i)*f,y+(Math.abs(y)<.49?dy:0),P.getZ(i)*f)}}}
+  const a=g.toNonIndexed(),b=t.toNonIndexed(),o=new THREE.BufferGeometry();
   for(const[k,n]of[['position',3],['normal',3],['uv',2]]){const A=a.attributes[k].array,B=b.attributes[k].array,F=new Float32Array(A.length+B.length);F.set(A);F.set(B,A.length);o.setAttribute(k,new THREE.BufferAttribute(F,n))}o.translate(0,.5,0);o.computeVertexNormals();return o}
 
 function estBuild(){const{scene}=R3,T0=estStone(),g=new THREE.Group();g.name='Estilo_Mazmorra';EST.g=g;EST.built=true;
@@ -72,15 +78,21 @@ function estBuild(){const{scene}=R3,T0=estStone(),g=new THREE.Group();g.name='Es
   for(let i=0;i<26;i++){const s=i%2?1:-1;put((R()-.5)*(GX*2+2),s*(Z1+1.7+R()*4.5)*(1),.3+R()*(s<0?1.2:.55))}
   for(let i=0;i<26;i++){const s=R()<.5?1:-1,t=R();t<.5?put(s*(X1+.35+R()*.35),(R()-.5)*Z1*2,.1+R()*.14,-.12):put((R()-.5)*X1*2,s*(Z1+.35+R()*.4),.1+R()*.14,-.12)}
   /* cristales que dan luz fría y brasas que dan luz cálida */
-  const cg=estCrystal(),cm=EST.cm=new THREE.MeshStandardMaterial({color:0x1c86b8,emissive:0x0a5c98,emissiveIntensity:.55,roughness:.12,metalness:.15,flatShading:true});
+  const cg=estCrystal(),cm=EST.cm=new THREE.MeshStandardMaterial({color:0x1a6f96,emissive:0x0a5c98,emissiveIntensity:.5,roughness:.3,metalness:.1,flatShading:true});
   /* cristal: oscuro abajo, claro en la punta y en los cantos */
-  cm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('void main() {','varying float vAl;\nvoid main() {vAl=position.y;');
-    sh.fragmentShader=sh.fragmentShader.replace('void main() {','varying float vAl;\nvoid main() {').replace('#include <emissivemap_fragment>','{float t=clamp(vAl/1.4,0.,1.);float f=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);totalEmissiveRadiance=mix(vec3(.0,.05,.14),vec3(.1,.62,.95),t*t)+vec3(.25,.7,.9)*f*.55;}')};
+  cm.onBeforeCompile=sh=>{estWP(sh);sh.vertexShader=sh.vertexShader.replace('void main() {','varying float vAl;\nvoid main() {vAl=position.y;');
+    sh.fragmentShader=sh.fragmentShader.replace('void main() {','varying float vAl;\nvoid main() {')
+      .replace('#include <color_fragment>','#include <color_fragment>\nfloat cn=efb(vWP*vec3(7.,1.6,7.));diffuseColor.rgb*=.45+.9*cn;')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.55*efb(vWP*9.+3.),0.,1.);')
+      .replace('#include <emissivemap_fragment>','{float t=clamp(vAl/1.4,0.,1.);float f=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);float ve=smoothstep(.022,.0,abs(evn(vWP*vec3(11.,1.3,11.))-.5))*smoothstep(.3,.7,evn(vWP*3.+5.));\ntotalEmissiveRadiance=mix(vec3(.0,.04,.11),vec3(.08,.55,.9),t*t)*(.35+1.1*cn)+vec3(.35,.8,1.)*ve*(.15+.45*t)+vec3(.25,.7,.9)*f*.45;\ntotalEmissiveRadiance*=mix(.35,1.,smoothstep(.0,.25,vAl));}')};   /* nubes y vetas por dentro; la base, sucia y apagada */
   const cl=(x,z,k)=>{for(let i=0;i<7;i++){const m=new THREE.Mesh(cg,cm),an=R()*6.28,h=k*(.5+R()*.9);m.position.set(x+Math.cos(an)*k*.35*R(),-.25,z+Math.sin(an)*k*.35*R());m.scale.set(k*(.6+R()*.5),h,k*(.6+R()*.5));m.rotation.set((R()-.5)*1.1,R()*6,(R()-.5)*1.1);m.castShadow=true;g.add(m)}};
   for(const[x,z,k]of[[-GX-.4,-Z1*.75,1.3],[GX+.5,-Z1*.35,1.2],[-GX-.7,Z1*.35,1],[GX+.4,Z1*.8,1.1],[-3.4,-Z1-2.1,1.1],[4.6,-Z1-2.4,1.35],[-GX-1.6,Z1*.95,1.3]])cl(x,z,k);
   for(const[x,z,c,i,d]of[[-GX+.2,-Z1*.75,0x38b8ff,2.2,11],[GX-.2,-Z1*.3,0x38b8ff,2,11],[0,-Z1-1.6,0x38b8ff,1.5,9],[-GX+.2,Z1*.4,0x38b8ff,1.5,9]]){const l=new THREE.PointLight(c,i,d,2);l.position.set(x,1.5,z);g.add(l)}
-  const bz=new THREE.MeshStandardMaterial({color:0x2a2624,roughness:.5,metalness:.6,flatShading:true}),as=EST.as=new THREE.MeshStandardMaterial({color:0x300800,emissive:0xff5a14,emissiveIntensity:1.6,flatShading:true});
-  for(const[x,z]of[[X0-.2,Z0-1],[X1+.2,Z0-1],[(X0+X1)/2,Z0-1.5]]){const b=new THREE.Group(),a=(ge,m,y,k)=>{const o=new THREE.Mesh(ge,m);o.position.y=y;if(k)o.scale.set(k,k*.5,k);o.castShadow=m!==as;b.add(o)};a(new THREE.CylinderGeometry(.12,.3,.6,6),bz,.1);a(new THREE.CylinderGeometry(.46,.22,.3,8,1,true),bz,.5);bz.side=THREE.DoubleSide;a(rg[1],as,.52,.38);b.position.set(x,-.1,z);g.add(b);
+  const bz=new THREE.MeshStandardMaterial({map:T0.map,normalMap:T0.nrm,normalScale:new THREE.Vector2(1.6,1.6),color:0x6a5a4c,roughness:.82,metalness:.35,flatShading:true}),as=EST.as=new THREE.MeshStandardMaterial({color:0x1a0c08,emissive:0xff5a14,emissiveIntensity:1.9,roughness:.95,flatShading:true});
+  /* 13-dic-2026 (lo pidió David): el hierro, gastado y con óxido; las brasas, carbón oscuro con grietas que brillan */
+  bz.onBeforeCompile=sh=>{estWP(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float n=efb(vWP*7.),o=smoothstep(.45,.75,efb(vWP*2.3+7.));diffuseColor.rgb*=.55+.6*n;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.14,.06),o*.7);}').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor-.35*(1.-efb(vWP*6.)),.3,1.);')};
+  as.onBeforeCompile=sh=>{estWP(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float g=efb(vWP*9.);totalEmissiveRadiance*=smoothstep(.42,.68,g)*1.5+.04;totalEmissiveRadiance+=vec3(1.,.75,.3)*smoothstep(.66,.8,g)*.8;}')};
+  for(const[x,z]of[[X0-.2,Z0-1],[X1+.2,Z0-1],[(X0+X1)/2,Z0-1.5]]){const b=new THREE.Group(),a=(ge,m,y,k)=>{const o=new THREE.Mesh(ge,m);o.position.y=y;if(k)o.scale.set(k,k*.5,k);o.castShadow=m!==as;b.add(o)};a(new THREE.CylinderGeometry(.12,.3,.6,6),bz,.1);a(new THREE.CylinderGeometry(.46,.22,.3,8,1,true),bz,.5);{const o=new THREE.Mesh(new THREE.TorusGeometry(.46,.035,5,8),bz);o.rotation.x=Math.PI/2;o.position.y=.65;o.castShadow=true;b.add(o)}bz.side=THREE.DoubleSide;a(rg[1],as,.52,.38);b.position.set(x,-.1,z);g.add(b);
     const l=new THREE.PointLight(0xff5a1e,2.4,9,2);l.position.set(x,1.3,z+.3);l.userData.base=2.4;g.add(l);R3.flick.push(l)}
   /* luz de contra: marca el borde de rocas y figuras */
   const rim=new THREE.DirectionalLight(0x4fc3ff,.75);rim.position.set(5,6,-14);g.add(rim);

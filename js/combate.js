@@ -820,7 +820,8 @@ const CAM_CM=MOVIL?0:38;   /* en el móvil sin margen extra: la pantalla es pequ
 function uiRects(){if(!document.body.classList.contains('cornui'))return[];const vw=innerWidth,vh=innerHeight,L=[];
   for(const e of[document.querySelector('.hint'),document.querySelector('.topbar .turn')])   /* v805: los botones de abajo ya no alejan la vista (el tablero va al ras de abajo) */
     if(e&&e.offsetParent!==null){const r=e.getBoundingClientRect();
-    if(r.width&&r.left<vw*.3)L.push({a:(r.left-6)/vw*2-1,b:(r.right+10)/vw*2-1,c:1-(r.bottom+6)/vh*2,d:1-(r.top-6)/vh*2})}return L}
+    if(r.width&&r.left<vw*.3){const ah=e.classList.contains('hint'),rb=ah?r.top+80:r.bottom,rr=ah?Math.max(r.right,r.left+250):r.right;   /* 13-dic-2026 (lo pidió David): el aviso cuenta siempre con 80 px de alto y 250 de ancho; si no, al elegir una carta cambiaba su texto y el tablero se movía */
+      L.push({a:(r.left-6)/vw*2-1,b:(rr+10)/vw*2-1,c:1-(rb+6)/vh*2,d:1-(r.top-6)/vh*2})}}return L}
 function uiOver(cam,pts,R){cam.updateMatrixWorld();const q=[pts[0],pts[1],pts[3],pts[2]].map(p=>p.clone().project(cam)),inQ=(x,y)=>{let sg=0;for(let i=0;i<4;i++){const A=q[i],B=q[(i+1)%4],c=(B.x-A.x)*(y-A.y)-(B.y-A.y)*(x-A.x);if(c===0)continue;const g=c>0?1:-1;if(sg&&g!==sg)return false;sg=g}return true};
   for(const r of R){if([[r.b,r.c],[r.b,r.d],[r.a,r.c],[r.a,r.d]].some(([x,y])=>inQ(x,y)))return true;if(q.some(v=>v.x>=r.a&&v.x<=r.b&&v.y>=r.c&&v.y<=r.d))return true}return false}
 function camKeep(V){if(MOVIL&&S&&S.phase==='setup')return;   /* móvil al colocar: se enfoca tu mitad, no todo el tablero */const{cam,ctr}=R3;const s=V==='red'?-1:1;

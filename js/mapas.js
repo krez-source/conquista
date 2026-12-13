@@ -87,7 +87,7 @@ function mapaPon(n){if(!R3||!MAPAS[n]||n===MAP_ACT)return;
 // cuando el nivel puesto está listo se enseña y se ajusta al tablero; mientras, un aviso pequeño que no tapa nada
 function mapaMira(){const m=MAP_MEM[MAP_ACT];if(!m)return;
   if(!m.ok&&(MAPAS[MAP_ACT].listo()||Date.now()-m.t0>45000))m.ok=true;
-  mapaAviso(m.ok||MOVIL?null:MAPAS[MAP_ACT].titulo);   /* 9-dic-2026 (lo pidió David): en el móvil no sale el aviso «Cargando…» (se quedaba mucho rato) */
+  mapaAviso(null);   /* 13-dic-2026 (lo pidió David): ya no sale el aviso «Cargando…» abajo a la derecha */   /* 9-dic-2026 (lo pidió David): en el móvil no sale el aviso «Cargando…» (se quedaba mucho rato) */
   if(!m.ok||m.puesto)return;m.puesto=true;m.g.visible=true;try{R3.renderer.domElement.style.opacity='1'}catch(e){}
   try{if(RAPM)rapStage();if(BOSSM)bossStage()}catch(e){console.warn(e)}
   applyArena();try{gfxApply()}catch(e){}}
